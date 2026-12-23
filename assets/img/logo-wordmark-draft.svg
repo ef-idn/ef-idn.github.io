@@ -1,0 +1,15 @@
+<!-- DRAF opsi B (cadangan, TIDAK dipakai di halaman): wordmark teks orisinal, bukan salinan logo resmi.
+     Huruf dari font situs (Playfair Display italic + Source Serif 4). Font web hanya termuat kalau SVG ini
+     ditempel inline di index.html (seperti logo sekarang); dibuka sebagai <img> / file, jatuh ke Georgia.
+     Pakai: ganti isi <g id="efOfficialCoverLogo"> dengan isi <g id="efWordmark"> di bawah (viewBox sama). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 44 455 386" color="#e9edf2">
+  <g id="efWordmark">
+    <!-- garis cakrawala tipis + bintang kecil sebagai ornamen (bukan lingkaran logo resmi) -->
+    <path d="M 120 272 H 394" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+    <path d="M 404 272 l 2 5.5 5.5 2 -5.5 2 -2 5.5 -2 -5.5 -5.5 -2 5.5 -2 z" transform="translate(0 -9.5)" fill="currentColor" opacity=".8"/>
+    <text x="257.5" y="212" text-anchor="middle" fill="currentColor" font-family="'Playfair Display', Georgia, serif"
+          font-style="italic" font-size="168" letter-spacing="-6">ef</text>
+    <text x="257.5" y="312" text-anchor="middle" fill="currentColor" font-family="'Source Serif 4', Georgia, serif"
+          font-size="27" letter-spacing="1.5">a fairy tale of the two.</text>
+  </g>
+</svg>
