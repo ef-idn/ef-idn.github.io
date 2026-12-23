@@ -487,23 +487,71 @@ document.addEventListener('keydown', e => {
 });
 
 /* ── TIM ──────────────────────────────────────────────────────── */
-const tbody = document.getElementById('staffBody');
-STAFF.forEach((s, i) => {
-  const init = s.name.replace(/[\[\]]/g, '').trim().split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
-  const tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td class="staff-no">${String(i + 1).padStart(2, '0')}</td>
-    <td>
-      <div class="staff-name-cell">
-        <span class="staff-avatar" aria-hidden="true">
-          ${s.avatarUrl ? `<img src="${s.avatarUrl}" alt="">` : init}
-        </span>
-        <span class="staff-name-text">${s.name}</span>
-      </div>
-    </td>
-    <td data-label="Peran"><span class="staff-role-text">${s.role}</span></td>
-    <td data-label="Keterangan"><span class="staff-note-text">${s.note}</span></td>`;
-  tbody.appendChild(tr);
+const staffGrid = document.getElementById('staffGrid');
+
+function staffInitials(name) {
+  return name.replace(/[\[\]]/g, '').trim().split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+}
+/* Warna tetap per nama: hash sederhana memilih satu dari 6 nada redup yang serasi dengan palet malam. */
+const STAFF_HUES = [35, 210, 345, 185, 265, 95];   // amber, biru salju, mawar, teal, ungu, hijau lumut
+function staffHue(name) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return STAFF_HUES[h % STAFF_HUES.length];
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+STAFF.forEach(s => {
+  const li = el('li', 'staff-card');
+
+  const avatar = el('span', 'staff-avatar');
+  avatar.setAttribute('aria-hidden', 'true');
+  const showInitials = () => {
+    avatar.textContent = staffInitials(s.name);
+    avatar.style.setProperty('--avatar-hue', staffHue(s.name));
+    avatar.classList.add('is-initials');
+  };
+  if (s.avatar) {
+    const img = el('img');
+    img.src = s.avatar; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.width = 72; img.height = 72;
+    img.addEventListener('error', () => { img.remove(); showInitials(); }, { once: true });
+    avatar.appendChild(img);
+  } else {
+    showInitials();
+  }
+
+  const head = el('div', 'staff-head');
+  const who = el('div', 'staff-who');
+  who.append(el('h3', 'staff-name', s.name), el('p', 'staff-role', s.role));
+  head.append(avatar, who);
+  li.appendChild(head);
+
+  if (s.parts && s.parts.length) {
+    const ul = el('ul', 'staff-parts');
+    ul.setAttribute('aria-label', 'Bagian yang dikerjakan');
+    s.parts.forEach(p => ul.appendChild(el('li', 'staff-part', p)));
+    li.appendChild(ul);
+  }
+  if (s.bio) li.appendChild(el('p', 'staff-bio', s.bio));
+
+  const links = (s.links || []).filter(l => l && /^https?:\/\//i.test(l.url || ''));
+  if (links.length) {
+    const ul = el('ul', 'staff-links');
+    links.forEach(l => {
+      const a = el('a', 'staff-link', l.label || l.url);
+      a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', `${l.label || 'Tautan'} — ${s.name} (tab baru)`);
+      const item = el('li'); item.appendChild(a); ul.appendChild(item);
+    });
+    li.appendChild(ul);
+  }
+  staffGrid.appendChild(li);
 });
 
 /* ── PROGRESS ─────────────────────────────────────────────────── */

@@ -200,14 +200,56 @@ const CHARACTERS = [
 ];
 
 /* ── MANUAL 5: TIM, PROGRESS, BAB, & CARA MAIN (CUKUP EDIT DI SINI SAJA) ── */
+/* Kartu tim. Satu objek per anggota:
+     name    : nama tampilan
+     role    : peran
+     avatar  : "assets/img/staff/<nama-file>.webp" (persegi, ±256 px). Kosong / gagal dimuat
+               = lingkaran inisial berwarna (warna tetap per nama).
+     parts   : bagian / bab yang dikerjakan, mis. ["Bab 1 (101_01–103_04)", "Prolog"]
+     bio     : 1–2 kalimat dari anggota sendiri. Kosong = tidak ditampilkan.
+     links   : opsional, mis. [{ label: "X", url: "https://x.com/..." }]; hanya http(s).
+   Semua kolom TODO diisi owner; jangan mengarang bio atau link. */
 const STAFF = [
-  { name: "Lo",       role: "Ketua Proyek & Pemrograman", avatarUrl: "", note: "Sistem patch MUSICA, integrasi skrip, & web" },
-  { name: "Kijang",   role: "Penerjemah Utama",           avatarUrl: "", note: "Penerjemah naskah ef — the first tale." },
-  { name: "Obii",     role: "Penerjemah Utama",           avatarUrl: "", note: "Penerjemah naskah ef — the first tale." },
-  // TODO(owner): isi nama editor
-  { name: "Menyusul", role: "Penyuntingan & TLC",         avatarUrl: "", note: "Penyelarasan diksi & konteks terjemahan" },
-  // TODO(owner): isi nama QC
-  { name: "Menyusul", role: "Uji Kualitas (QC)",          avatarUrl: "", note: "Pengujian teks di dalam game" }
+  {
+    name: "Lo",
+    role: "Ketua Proyek & Pemrograman",
+    avatar: "",   // TODO(owner): assets/img/staff/lo.webp
+    parts: ["Sistem patch MUSICA", "Integrasi skrip", "Web"],
+    bio: "",      // TODO(owner)
+    links: []     // TODO(owner): opsional
+  },
+  {
+    name: "Kijang",
+    role: "Penerjemah Utama",
+    avatar: "",   // TODO(owner)
+    parts: [],    // TODO(owner): bab / skrip yang diterjemahkan
+    bio: "",      // TODO(owner)
+    links: []
+  },
+  {
+    name: "Obii",
+    role: "Penerjemah Utama",
+    avatar: "",   // TODO(owner)
+    parts: [],    // TODO(owner): bab / skrip yang diterjemahkan
+    bio: "",      // TODO(owner)
+    links: []
+  },
+  {
+    name: "Menyusul",   // TODO(owner): nama editor
+    role: "Penyuntingan & TLC",
+    avatar: "",
+    parts: ["Penyelarasan diksi & konteks terjemahan"],
+    bio: "",
+    links: []
+  },
+  {
+    name: "Menyusul",   // TODO(owner): nama QC
+    role: "Uji Kualitas (QC)",
+    avatar: "",
+    parts: ["Pengujian teks di dalam game"],
+    bio: "",
+    links: []
+  }
 ];
 
 /* Angka penerjemahan & per bab: build musica-re work/out/T4b (14 Des 2026),
