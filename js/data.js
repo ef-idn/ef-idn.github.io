@@ -238,6 +238,15 @@ const STAFF = [
     links: []
   },
   {
+    name: "Ajang",
+    role: "Penerjemah",
+    status: "Selesai",
+    avatar: "",   // TODO(owner)
+    parts: ["Bab 2 (bagian akhir)", "Interlude"],   // handout 216_01–218_01, 700_01mugai
+    bio: "",      // TODO(owner)
+    links: []
+  },
+  {
     name: "Menyusul",   // TODO(owner): nama editor
     role: "Penyuntingan & TLC",
     avatar: "",
