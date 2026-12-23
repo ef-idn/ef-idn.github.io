@@ -1,5 +1,9 @@
+/* ef — IDN · logika halaman. Data yang bisa diedit ada di js/data.js. */
+
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /* ================================================================
-   VN INTRO + KLIMAKS ANIMASI JUDUL SEBELUM MASUK WEB
+   INTRO: monolog prolog Yuuko, lalu kartu judul, lalu masuk ke halaman
 ================================================================ */
 (function () {
   const introEl     = document.getElementById('vnIntro');
@@ -14,10 +18,11 @@
   const skipBtn     = document.getElementById('vnIntroSkip');
   const muteBtn     = document.getElementById('vnIntroMute');
   const replayBtn   = document.getElementById('replayIntroBtn');
+  const mainEl      = document.getElementById('main');
   if (!introEl || !INTRO_LINES.length) return;
 
-  // Buat 10 partikel salju halus di latar belakang intro
-  if (snowEl) {
+  // Salju halus (dilewati kalau pengguna meminta gerak minimal)
+  if (snowEl && !REDUCED_MOTION) {
     const flakes = [
       { left: 12, size: 2.5, dur: 11, delay: 0 },
       { left: 24, size: 2,   dur: 14, delay: 2 },
@@ -42,8 +47,8 @@
     });
   }
 
-  // SVG Ikon Segitiga Terbalik + Garis Bawah persis seperti in-game MUSICA engine
-  const WAIT_CURSOR_HTML = `<span class="vn-wait-cursor" aria-hidden="true"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="musicaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#b8b8b8"/><stop offset="100%" stop-color="#6e6e6e"/></linearGradient></defs><polygon points="1,2 15,2 8,11" fill="url(#musicaGrad)" stroke="#222" stroke-width="0.6"/><rect x="1.5" y="13" width="13" height="2" fill="url(#musicaGrad)" stroke="#222" stroke-width="0.4"/></svg></span>`;
+  // Ikon tunggu seperti di MUSICA (segitiga terbalik + garis bawah)
+  const WAIT_CURSOR_HTML = `<span class="vn-wait-cursor" aria-hidden="true"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><polygon points="1,2 15,2 8,11" fill="currentColor"/><rect x="1.5" y="13" width="13" height="2" fill="currentColor"/></svg></span>`;
 
   const TYPE_MS = 28;
   let idx = -1;
@@ -55,6 +60,7 @@
   let currentAudio = null;
   let bgmAudio = null;
   let audioCtx = null;
+  let returnFocusEl = null;
 
   function getSeenFlag() {
     try { return sessionStorage.getItem('efIntroSeen') === '1'; }
@@ -63,6 +69,17 @@
   function setSeenFlag() {
     try { sessionStorage.setItem('efIntroSeen', '1'); }
     catch (e) {}
+  }
+
+  function isOpen() { return !introEl.classList.contains('hide'); }
+  function isStarted() { return startEl.classList.contains('hide'); }
+
+  function setPageInert(on) {
+    if (!mainEl) return;
+    [mainEl, document.querySelector('.site-header'), document.querySelector('.site-footer')].forEach(el => {
+      if (!el) return;
+      if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+    });
   }
 
   function playChimeNote(stepIndex, isChord) {
@@ -77,7 +94,7 @@
       const now = audioCtx.currentTime;
 
       if (isChord) {
-        // Akord lembut saat animasi judul ef — the first tale. muncul
+        // Akord lembut saat kartu judul muncul
         [523.25, 659.25, 783.99, 987.77].forEach((freq, k) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -125,6 +142,7 @@
     if (bgmAudio) { bgmAudio.pause(); }
   }
 
+  // Voice baris ini; kalau file tidak ada / gagal diputar, pakai bunyi chime.
   function playLineVoice(src, stepIndex) {
     if (currentAudio) { currentAudio.pause(); currentAudio = null; }
     if (muted) return;
@@ -154,7 +172,9 @@
 
     playLineVoice(line.audio, i);
 
-    const chars = line.text.split('');
+    if (REDUCED_MOTION) { finishTyping(); return; }
+
+    const chars = Array.from(line.text);
     let ci = 0;
     textEl.textContent = '';
     typing = true;
@@ -170,7 +190,8 @@
     clearInterval(typeTimer);
     const line = INTRO_LINES[idx];
     if (line) {
-      textEl.innerHTML = line.text.replace(/\n/g, '<br>') + WAIT_CURSOR_HTML;
+      textEl.textContent = line.text;
+      textEl.insertAdjacentHTML('beforeend', WAIT_CURSOR_HTML);
     }
     typing = false;
   }
@@ -182,16 +203,11 @@
     if (titleCardEl) titleCardEl.classList.add('show');
     playChimeNote(0, true);
     clearTimeout(titleTimer);
-    titleTimer = setTimeout(() => {
-      finish();
-    }, 3100);
+    titleTimer = setTimeout(finish, REDUCED_MOTION ? 1500 : 3100);
   }
 
   function advance() {
-    if (inTitleReveal) {
-      finish();
-      return;
-    }
+    if (inTitleReveal) { finish(); return; }
     if (typing) { finishTyping(); return; }
     idx++;
     if (idx >= INTRO_LINES.length) {
@@ -212,6 +228,16 @@
     boxEl.classList.remove('show');
     introEl.classList.add('hide');
     document.body.style.overflow = '';
+    setPageInert(false);
+    const target = returnFocusEl && document.contains(returnFocusEl) ? returnFocusEl : null;
+    returnFocusEl = null;
+    if (target) target.focus();
+    // Di HP tombol ↺ Prolog ada di menu yang tertutup: kembalikan fokus ke tombol menu
+    if (target && document.activeElement !== target) {
+      const burger = document.getElementById('headerBurger');
+      if (burger && burger.offsetParent !== null) burger.focus();
+    }
+    if (document.activeElement && introEl.contains(document.activeElement)) document.activeElement.blur();
   }
 
   function startIntro() {
@@ -225,6 +251,7 @@
     boxEl.classList.add('show');
     if (emblemEl) emblemEl.classList.add('show');
     document.body.style.overflow = 'hidden';
+    skipBtn.focus();
     startBgm();
     advance();
   }
@@ -236,7 +263,7 @@
     idx = -1;
     typing = false;
     inTitleReveal = false;
-    textEl.innerHTML = '';
+    textEl.textContent = '';
     if (titleCardEl) titleCardEl.classList.remove('show');
     if (stageEl) stageEl.classList.remove('fade-out');
     introEl.classList.remove('hide');
@@ -244,17 +271,21 @@
     boxEl.classList.remove('show');
     if (emblemEl) emblemEl.classList.remove('show');
     document.body.style.overflow = 'hidden';
+    setPageInert(true);
+    startEl.focus();
   }
 
   if (getSeenFlag()) {
     introEl.classList.add('hide');
   } else {
     document.body.style.overflow = 'hidden';
+    setPageInert(true);
+    startEl.focus();
   }
 
   startEl.addEventListener('click', (e) => { e.stopPropagation(); startIntro(); });
   introEl.addEventListener('click', () => {
-    if (introEl.classList.contains('hide') || !startEl.classList.contains('hide')) return;
+    if (!isOpen() || !isStarted()) return;
     advance();
   });
   skipBtn.addEventListener('click', (e) => { e.stopPropagation(); finish(); });
@@ -262,106 +293,120 @@
     e.stopPropagation();
     muted = !muted;
     muteBtn.classList.toggle('is-muted', muted);
+    muteBtn.setAttribute('aria-pressed', String(muted));
     muteBtn.textContent = muted ? '✕' : '♪';
     if (muted) stopAllAudio();
   });
+
+  // Keyboard: Enter / Spasi / panah kanan = lanjut, Esc = lewati
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); finish(); return; }
+    if (!isStarted()) return; // tombol mulai menangani Enter/Spasi sendiri
+    const onButton = e.target === skipBtn || e.target === muteBtn;
+    if ((e.key === 'Enter' || e.key === ' ') && onButton) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      advance();
+    }
+  });
+
   if (replayBtn) {
     replayBtn.addEventListener('click', () => {
+      returnFocusEl = replayBtn;
       resetToStartOverlay();
     });
   }
 })();
 
-/* ── DRAG-TO-SCROLL ─────────────────────────────────────────────── */
+/* ── GESER DENGAN MOUSE (rail galeri & tokoh) ─────────────────── */
 (function () {
-  document.querySelectorAll('.film-rail, .cast-scroll').forEach(rail => {
-    let isDown = false, startX = 0, startScroll = 0;
+  document.querySelectorAll('.rail').forEach(rail => {
+    let isDown = false, moved = false, startX = 0, startScroll = 0;
     rail.addEventListener('mousedown', e => {
-      isDown = true;
+      isDown = true; moved = false;
       startX = e.pageX;
       startScroll = rail.scrollLeft;
     });
     window.addEventListener('mouseup', () => { isDown = false; });
-    window.addEventListener('mouseleave', () => { isDown = false; });
     rail.addEventListener('mousemove', e => {
       if (!isDown) return;
+      const dx = e.pageX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      if (!moved) return;
       e.preventDefault();
-      rail.scrollLeft = startScroll - (e.pageX - startX);
+      rail.scrollLeft = startScroll - dx;
     });
+    // Jangan anggap seretan sebagai klik kartu
+    rail.addEventListener('click', e => {
+      if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+    }, true);
   });
 })();
 
-/* ── MOBILE NAV TOGGLE ──────────────────────────────────────────── */
+/* ── MENU HP ──────────────────────────────────────────────────── */
 (function () {
   const burger = document.getElementById('headerBurger');
   const nav = document.getElementById('headerNav');
   if (!burger || !nav) return;
-  function closeNav() {
-    nav.classList.remove('open');
-    burger.setAttribute('aria-expanded', 'false');
+  function setOpen(open) {
+    nav.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
   }
-  burger.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('open');
-    burger.setAttribute('aria-expanded', String(isOpen));
+  burger.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  nav.querySelectorAll('a, button').forEach(el => el.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); burger.focus(); }
   });
-  nav.querySelectorAll('a, button').forEach(el => el.addEventListener('click', closeNav));
 })();
 
-// Perf dots
-const perfs = document.getElementById('perfs');
-for (let i = 0; i < 32; i++) {
-  const d = document.createElement('div'); d.className = 'perf';
-  perfs.appendChild(d);
-}
-
-// Gallery
+/* ── GALERI ───────────────────────────────────────────────────── */
 const rail = document.getElementById('filmRail');
 GALLERY_ITEMS.forEach((g, i) => {
-  const fr = document.createElement('div');
-  fr.className = `film-frame ${g.tone === 'cold' ? 'cold-scene' : ''}`;
+  const fr = document.createElement('article');
+  fr.className = 'film-frame';
   fr.innerHTML = g.imgUrl
-    ? `<img src="${g.imgUrl}" alt="${g.label}">`
+    ? `<img src="${g.imgUrl}" alt="${g.title}" loading="lazy">`
     : `<div class="film-frame-scene">
-         <span class="film-scene-chapter">${g.chapter}</span>
+         <span class="label">${g.chapter}</span>
          <div class="film-scene-center">
-           <div class="film-scene-title">${g.title}</div>
-           <div class="film-scene-sub">${g.sub}</div>
+           <h3 class="film-scene-title">${g.title}</h3>
+           <p class="film-scene-sub" lang="ja">${g.sub}</p>
          </div>
          <div class="film-scene-meta">
            <span>${g.label}</span>
-           <span>#${String(i + 1).padStart(2, '0')}</span>
+           <span>${String(i + 1).padStart(2, '0')} / ${String(GALLERY_ITEMS.length).padStart(2, '0')}</span>
          </div>
        </div>`;
   rail.appendChild(fr);
 });
 
-// Characters + Filter
+/* ── TOKOH + FILTER ───────────────────────────────────────────── */
 const castScroll = document.getElementById('castScroll');
-const filterBtns = document.querySelectorAll('#castFilters .cast-filter-btn');
+const filterBtns = document.querySelectorAll('#castFilters .chip');
 
 function renderCast(filterValue) {
   castScroll.innerHTML = '';
   CHARACTERS.forEach((c, i) => {
     if (filterValue !== 'all' && c.tale !== filterValue) return;
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = `cast-card ${c.tale === 'first' ? 'first-tale' : 'latter-tale'}`;
-    card.dataset.idx = i;
+    card.setAttribute('aria-haspopup', 'dialog');
     card.innerHTML = `
-      <div class="cast-img">
+      <span class="cast-img">
         ${c.imgUrl
-          ? `<img src="${c.imgUrl}" alt="${c.name}">`
-          : `<div class="cast-img-ph">
-               <span class="cast-ph-kanji">${c.nameJP}</span>
-               <span class="cast-ph-motif">${c.stats}</span>
-             </div>`}
-      </div>
-      <div class="cast-info">
-        <span class="cast-tale">${c.taleLabel}</span>
+          ? `<img src="${c.imgUrl}" alt="" loading="lazy">`
+          : `<span class="cast-img-ph" lang="ja" aria-hidden="true">${c.nameJP}</span>`}
+      </span>
+      <span class="cast-info">
+        <span class="label cast-tale">${c.taleLabel}</span>
         <span class="cast-name">${c.name}</span>
-        <span class="cast-name-jp">${c.nameJP}</span>
-        <div class="cast-role">${c.role}</div>
-      </div>`;
-    card.addEventListener('click', () => openModal(i));
+        <span class="cast-name-jp" lang="ja">${c.nameJP}</span>
+        <span class="cast-role">${c.role}</span>
+      </span>`;
+    card.addEventListener('click', () => openModal(i, card));
     castScroll.appendChild(card);
   });
 }
@@ -370,14 +415,16 @@ renderCast('first');
 
 filterBtns.forEach(btn => {
   btn.addEventListener('click', () => {
-    filterBtns.forEach(b => b.classList.remove('active'));
+    filterBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
     renderCast(btn.dataset.filter || 'all');
   });
 });
 
-// Modal
+/* ── MODAL TOKOH ──────────────────────────────────────────────── */
 const modalBg   = document.getElementById('charModal');
+const modalBox  = modalBg.querySelector('.modal-box');
 const mImgEl    = document.getElementById('mImg');
 const mTaleEl   = document.getElementById('mTale');
 const mNameEl   = document.getElementById('mName');
@@ -385,20 +432,19 @@ const mNameJPEl = document.getElementById('mNameJP');
 const mStatsEl  = document.getElementById('mStats');
 const mDescEl   = document.getElementById('mDesc');
 const mQuoteEl  = document.getElementById('mQuote');
+const modalCloseBtn = document.getElementById('modalClose');
+let modalReturnFocus = null;
 
-function openModal(i) {
+function openModal(i, trigger) {
   const c = CHARACTERS[i];
   const isFT = c.tale === 'first';
 
   mImgEl.innerHTML = c.imgUrl
     ? `<img src="${c.imgUrl}" alt="${c.name}">`
-    : `<div class="modal-img-ph">
-         <div class="modal-img-ph-kanji">${c.nameJP}</div>
-         <div class="modal-img-ph-sub">${c.birth}</div>
-       </div>`;
+    : `<div class="modal-img-ph" lang="ja" aria-hidden="true">${c.nameJP}</div>`;
 
   mTaleEl.textContent = c.taleLabel;
-  mTaleEl.className = `modal-tale ${isFT ? 'ft' : 'lt'}`;
+  mTaleEl.className = `label modal-tale ${isFT ? 'ft' : 'lt'}`;
   mNameEl.textContent = c.name;
   mNameJPEl.textContent = c.nameJP;
   mDescEl.textContent = c.desc;
@@ -409,59 +455,74 @@ function openModal(i) {
     ['Tanggal Lahir',      c.birth],
     ['Tinggi / Berat',     c.stats],
     ['Motif Karakter',     c.motif],
-  ].map(([l, v]) => `
-    <div>
-      <div class="modal-stat-label">${l}</div>
-      <div class="modal-stat-val">${v}</div>
-    </div>`).join('');
+  ].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
 
-  modalBg.classList.add('open');
+  modalReturnFocus = trigger || null;
+  modalBg.hidden = false;
   document.body.style.overflow = 'hidden';
+  modalCloseBtn.focus();
 }
 
-document.getElementById('modalClose').addEventListener('click', closeModal);
-modalBg.addEventListener('click', e => { if (e.target === modalBg) closeModal(); });
-function closeModal() { modalBg.classList.remove('open'); document.body.style.overflow = ''; }
+function closeModal() {
+  if (modalBg.hidden) return;
+  modalBg.hidden = true;
+  document.body.style.overflow = '';
+  if (modalReturnFocus) modalReturnFocus.focus();
+  modalReturnFocus = null;
+}
 
-// Staff table
+modalCloseBtn.addEventListener('click', closeModal);
+modalBg.addEventListener('click', e => { if (e.target === modalBg) closeModal(); });
+document.addEventListener('keydown', e => {
+  if (modalBg.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+  if (e.key === 'Tab') {
+    // Fokus tetap di dalam modal
+    const f = [...modalBox.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')];
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+/* ── TIM ──────────────────────────────────────────────────────── */
 const tbody = document.getElementById('staffBody');
 STAFF.forEach((s, i) => {
   const init = s.name.replace(/[\[\]]/g, '').trim().split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
   const tr = document.createElement('tr');
   tr.innerHTML = `
-    <td>${String(i + 1).padStart(2, '0')}</td>
+    <td class="staff-no">${String(i + 1).padStart(2, '0')}</td>
     <td>
       <div class="staff-name-cell">
-        <div class="staff-avatar">
-          ${s.avatarUrl
-            ? `<img src="${s.avatarUrl}" alt="${s.name}">`
-            : `<div class="staff-avatar-init">${init}</div>`}
-        </div>
+        <span class="staff-avatar" aria-hidden="true">
+          ${s.avatarUrl ? `<img src="${s.avatarUrl}" alt="">` : init}
+        </span>
         <span class="staff-name-text">${s.name}</span>
       </div>
     </td>
-    <td><span class="staff-role-text">${s.role}</span></td>
-    <td><span class="staff-note-text">${s.note}</span></td>`;
+    <td data-label="Peran"><span class="staff-role-text">${s.role}</span></td>
+    <td data-label="Keterangan"><span class="staff-note-text">${s.note}</span></td>`;
   tbody.appendChild(tr);
 });
 
-// Progress bars
+/* ── PROGRESS ─────────────────────────────────────────────────── */
 const progBars = document.getElementById('progBars');
 PROGRESS.forEach(p => {
   const div = document.createElement('div'); div.className = 'prog-item'; div.dataset.pct = p.pct;
   div.innerHTML = `
     <div class="prog-head">
-      <span class="prog-label">${p.label}</span>
+      <span class="label prog-label">${p.label}</span>
       <span class="prog-pct">${p.pct}%</span>
     </div>
-    <div class="prog-track">
+    <div class="prog-track" role="progressbar" aria-label="${p.label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}">
       <div class="prog-fill${p.color === 'cold' ? ' cold' : ''}"></div>
     </div>
-    ${p.sub ? `<div class="prog-sub">${p.sub}</div>` : ''}`;
+    ${p.sub ? `<p class="prog-sub">${p.sub}</p>` : ''}`;
   progBars.appendChild(div);
 });
 
-// Chapters
+/* ── BAB ──────────────────────────────────────────────────────── */
 const chapList = document.getElementById('chapList');
 const bClass = { done: 'b-done', wip: 'b-wip', queue: 'b-queue' };
 const bText  = { done: 'Selesai', wip: 'Berjalan', queue: 'Antrian' };
@@ -477,50 +538,52 @@ CHAPTERS.forEach(ch => {
       <span class="chap-sub">${ch.sub}</span>
       <span class="chap-count">${fmtNum(ch.done)} / ${fmtNum(ch.total)} baris · ${pct}%</span>
     </div>
-    <span class="chap-badge ${bClass[status]}">${bText[status]}</span>`;
+    <span class="badge ${bClass[status]}">${bText[status]}</span>`;
   chapList.appendChild(row);
 });
 
-// Cara Main
+/* ── CARA MAIN ────────────────────────────────────────────────── */
 const playGrid = document.getElementById('playGrid');
 PLAY_PATHS.forEach(p => {
   const card = document.createElement('article');
-  card.className = `play-card play-${p.id}`;
+  card.className = `card play-card play-${p.id}`;
   card.innerHTML = `
     <div class="play-head">
-      <span class="play-label">${p.label}</span>
-      <span class="chap-badge b-wip">${p.status}</span>
+      <span class="label play-label">${p.label}</span>
+      <span class="badge b-wip">${p.status}</span>
     </div>
     <h3 class="play-title">${p.title}</h3>
     <p class="play-needs">${p.needs}</p>
     <ul class="play-points">${p.points.map(x => `<li>${x}</li>`).join('')}</ul>
     ${p.url
-      ? `<a class="play-dl" href="${p.url}">Unduh</a>`
-      : `<span class="play-dl is-disabled" aria-disabled="true">Unduhan menyusul</span>`}`;
+      ? `<a class="btn" href="${p.url}">Unduh</a>`
+      : `<span class="btn is-disabled" aria-disabled="true">Unduhan menyusul</span>`}`;
   playGrid.appendChild(card);
 });
 
-/* ── INTERSECTION OBSERVER ──────────────────────────────────── */
-const obs = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('vis');
-      obs.unobserve(e.target);
-    }
-  });
-}, { threshold: .1 });
+/* ── MUNCUL SAAT DIGULIR ──────────────────────────────────────── */
+const revealEls = document.querySelectorAll('.reveal');
+const progItems = document.querySelectorAll('.prog-item');
+function fillBar(el) {
+  el.classList.add('ran');
+  el.querySelector('.prog-fill').style.width = el.dataset.pct + '%';
+}
 
-document.querySelectorAll('.reveal, .reveal-l, .reveal-r').forEach(el => obs.observe(el));
+if (REDUCED_MOTION || !('IntersectionObserver' in window)) {
+  revealEls.forEach(el => el.classList.add('vis'));
+  progItems.forEach(fillBar);
+} else {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target); }
+    });
+  }, { threshold: .1 });
+  revealEls.forEach(el => obs.observe(el));
 
-// Progress animate on scroll
-const progObs = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('ran');
-      e.target.querySelector('.prog-fill').style.width = e.target.dataset.pct + '%';
-      progObs.unobserve(e.target);
-    }
-  });
-}, { threshold: .3 });
-
-document.querySelectorAll('.prog-item').forEach(el => progObs.observe(el));
+  const progObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { fillBar(e.target); progObs.unobserve(e.target); }
+    });
+  }, { threshold: .3 });
+  progItems.forEach(el => progObs.observe(el));
+}
