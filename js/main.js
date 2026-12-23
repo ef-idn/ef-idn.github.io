@@ -464,17 +464,40 @@ PROGRESS.forEach(p => {
 // Chapters
 const chapList = document.getElementById('chapList');
 const bClass = { done: 'b-done', wip: 'b-wip', queue: 'b-queue' };
-const bText  = { done: 'Selesai', wip: 'On Going', queue: 'Antrian' };
+const bText  = { done: 'Selesai', wip: 'Berjalan', queue: 'Antrian' };
+const fmtNum = n => n.toLocaleString('id-ID');
 CHAPTERS.forEach(ch => {
+  const status = ch.done <= 0 ? 'queue' : ch.done >= ch.total ? 'done' : 'wip';
+  const pct = Math.floor(100 * ch.done / ch.total);
   const row = document.createElement('div'); row.className = 'chap-row';
   row.innerHTML = `
     <span class="chap-n">${ch.n}</span>
     <div class="chap-info">
       <span class="chap-t">${ch.title}</span>
       <span class="chap-sub">${ch.sub}</span>
+      <span class="chap-count">${fmtNum(ch.done)} / ${fmtNum(ch.total)} baris · ${pct}%</span>
     </div>
-    <span class="chap-badge ${bClass[ch.status]}">${bText[ch.status]}</span>`;
+    <span class="chap-badge ${bClass[status]}">${bText[status]}</span>`;
   chapList.appendChild(row);
+});
+
+// Cara Main
+const playGrid = document.getElementById('playGrid');
+PLAY_PATHS.forEach(p => {
+  const card = document.createElement('article');
+  card.className = `play-card play-${p.id}`;
+  card.innerHTML = `
+    <div class="play-head">
+      <span class="play-label">${p.label}</span>
+      <span class="chap-badge b-wip">${p.status}</span>
+    </div>
+    <h3 class="play-title">${p.title}</h3>
+    <p class="play-needs">${p.needs}</p>
+    <ul class="play-points">${p.points.map(x => `<li>${x}</li>`).join('')}</ul>
+    ${p.url
+      ? `<a class="play-dl" href="${p.url}">Unduh</a>`
+      : `<span class="play-dl is-disabled" aria-disabled="true">Unduhan menyusul</span>`}`;
+  playGrid.appendChild(card);
 });
 
 /* ── INTERSECTION OBSERVER ──────────────────────────────────── */

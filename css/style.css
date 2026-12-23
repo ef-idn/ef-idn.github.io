@@ -1475,6 +1475,37 @@ body::after {
 .b-wip   { border-color: rgba(196,145,74,.5); color: var(--warm); }
 .b-queue { border-color: rgba(245,240,232,.15); color: var(--dim); }
 
+.chap-count {
+  font-family: 'Space Mono', monospace;
+  font-size: .6rem; color: var(--dim); margin-top: 4px; display: block;
+}
+
+/* ── CARA MAIN ───────────────────────────────────────────── */
+.play-block { margin-top: 72px; }
+.play-heading {
+  font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400;
+  font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 12px;
+}
+.play-intro { color: var(--dim); max-width: 60ch; line-height: 1.7; margin-bottom: 28px; }
+.play-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; }
+.play-card { border: 1px solid var(--rulew); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.play-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.play-label {
+  font-family: 'Space Mono', monospace; font-size: .7rem;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--warm);
+}
+.play-android .play-label { color: var(--cold); }
+.play-title { font-family: 'Source Serif 4', serif; font-weight: 400; font-size: 1.1rem; line-height: 1.4; }
+.play-needs { color: var(--dim); font-size: .92rem; line-height: 1.6; }
+.play-points { list-style: none; display: grid; gap: 6px; font-size: .95rem; }
+.play-points li::before { content: "— "; color: var(--dim); }
+.play-dl {
+  margin-top: auto; align-self: flex-start;
+  font-family: 'Space Mono', monospace; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+  padding: 10px 16px; border: 1px solid var(--warm); color: var(--warm);
+}
+.play-dl.is-disabled { border-color: var(--rulew); color: var(--dim); cursor: not-allowed; }
+
 /* ── FOOTER ──────────────────────────────────────────────── */
 .site-footer {
   background: var(--ink);
