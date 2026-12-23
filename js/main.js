@@ -529,6 +529,10 @@ STAFF.forEach(s => {
   const head = el('div', 'staff-head');
   const who = el('div', 'staff-who');
   who.append(el('h3', 'staff-name', s.name), el('p', 'staff-role', s.role));
+  if (s.status) {
+    const done = /selesai/i.test(s.status);
+    who.appendChild(el('span', `badge staff-status ${done ? 'b-done' : 'b-wip'}`, s.status));
+  }
   head.append(avatar, who);
   li.appendChild(head);
 
@@ -557,15 +561,20 @@ STAFF.forEach(s => {
 /* ── PROGRESS ─────────────────────────────────────────────────── */
 const progBars = document.getElementById('progBars');
 PROGRESS.forEach(p => {
-  const div = document.createElement('div'); div.className = 'prog-item'; div.dataset.pct = p.pct;
+  const hasPct = typeof p.pct === 'number';
+  const div = document.createElement('div'); div.className = 'prog-item' + (hasPct ? '' : ' is-status');
+  div.dataset.pct = hasPct ? p.pct : 0;
+  const track = hasPct
+    ? `<div class="prog-track" role="progressbar" aria-label="${p.label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}">
+      <div class="prog-fill${p.color === 'cold' ? ' cold' : ''}"></div>
+    </div>`
+    : `<div class="prog-track is-indeterminate" aria-hidden="true"><div class="prog-fill${p.color === 'cold' ? ' cold' : ''}"></div></div>`;
   div.innerHTML = `
     <div class="prog-head">
       <span class="label prog-label">${p.label}</span>
-      <span class="prog-pct">${p.pct}%</span>
+      ${hasPct ? `<span class="prog-pct">${p.pct}%</span>` : `<span class="badge b-wip">${p.status || 'Berjalan'}</span>`}
     </div>
-    <div class="prog-track" role="progressbar" aria-label="${p.label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}">
-      <div class="prog-fill${p.color === 'cold' ? ' cold' : ''}"></div>
-    </div>
+    ${track}
     ${p.sub ? `<p class="prog-sub">${p.sub}</p>` : ''}`;
   progBars.appendChild(div);
 });
@@ -614,7 +623,7 @@ const revealEls = document.querySelectorAll('.reveal');
 const progItems = document.querySelectorAll('.prog-item');
 function fillBar(el) {
   el.classList.add('ran');
-  el.querySelector('.prog-fill').style.width = el.dataset.pct + '%';
+  if (!el.classList.contains('is-status')) el.querySelector('.prog-fill').style.width = el.dataset.pct + '%';
 }
 
 if (REDUCED_MOTION || !('IntersectionObserver' in window)) {

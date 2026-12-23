@@ -1,7 +1,7 @@
 /* ── MANUAL 1: MONOLOG PEMBUKA YUUKO (prolog 000_01mugai) ──
    Voice dari voice.paz (rilis EN MangaGamer), ID yuk-000_01-0003 s/d -0015
-   (baris .message 100–160). File ada di assets/audio/ dan TIDAK ikut di-commit
-   (lihat .gitignore); hapus baris itu kalau owner memutuskan audio ikut publish.
+   (baris .message 100–160). File ada di assets/audio/ dan ikut dipublikasikan
+   (keputusan owner 2026-12-24).
    Kalau file tidak ada / gagal diputar, intro tetap jalan dengan bunyi chime.
 */
 const INTRO_BGM_URL = ""; // Opsional: isi "assets/audio/bgm_prologue.ogg"
@@ -207,6 +207,7 @@ const CHARACTERS = [
                = lingkaran inisial berwarna (warna tetap per nama).
      parts   : bagian / bab yang dikerjakan, mis. ["Bab 1 (101_01–103_04)", "Prolog"]
      bio     : 1–2 kalimat dari anggota sendiri. Kosong = tidak ditampilkan.
+     status  : opsional, lencana kecil, mis. "Selesai" / "Berjalan"
      links   : opsional, mis. [{ label: "X", url: "https://x.com/..." }]; hanya http(s).
    Semua kolom TODO diisi owner; jangan mengarang bio atau link. */
 const STAFF = [
@@ -221,16 +222,18 @@ const STAFF = [
   {
     name: "Kijang",
     role: "Penerjemah Utama",
+    status: "Selesai",
     avatar: "",   // TODO(owner)
-    parts: [],    // TODO(owner): bab / skrip yang diterjemahkan
+    parts: ["Bab 1 (bagian tengah)"],   // handout 104_01–108_02
     bio: "",      // TODO(owner)
     links: []
   },
   {
     name: "Obii",
     role: "Penerjemah Utama",
+    status: "Berjalan",
     avatar: "",   // TODO(owner)
-    parts: [],    // TODO(owner): bab / skrip yang diterjemahkan
+    parts: ["Prolog", "Bab 1 (bagian akhir)"],   // handout 000_01mugai, 108_03–113_02_ero
     bio: "",      // TODO(owner)
     links: []
   },
@@ -252,25 +255,29 @@ const STAFF = [
   }
 ];
 
-/* Angka penerjemahan & per bab: build musica-re work/out/T4b (14 Des 2026),
-   dihitung dari baris .message yang berubah dibanding skrip EN. */
-const TL_SOURCE_DATE = "14 Des 2026";
+/* Keputusan owner 2026-12-24: terjemahan dianggap selesai kecuali bagian Obii
+   (Prolog 000_01mugai + akhir Bab 1 108_03–113_02_ero). Total = baris .message skrip EN
+   (musica-re work/sc_en), sama dengan jumlah per bab di bawah. */
+const TL_SOURCE_DATE = "24 Des 2026";
+const TL_REMAINING = "Prolog & akhir Bab 1 (bagian Obii)";
 
+/* pct: null = tanpa angka, tampil teks `status` saja. */
 const PROGRESS = [
-  { label: "Penerjemahan",        pct: 57,  color: "warm", sub: "8.732 / 15.325 baris dialog · data " + TL_SOURCE_DATE },
-  { label: "Penyuntingan & TLC",  pct: 20,  color: "warm", sub: "" },
-  { label: "Penyuntingan Gambar", pct: 0,   color: "cold", sub: "" },
-  { label: "UI & Pemrograman",    pct: 100, color: "cold", sub: "Sistem patch siap" },
-  { label: "Uji Kualitas (QC)",   pct: 0,   color: "warm", sub: "" }
+  { label: "Penerjemahan",        pct: 82,   color: "warm", sub: "12.555 / 15.322 baris dialog · sisa: " + TL_REMAINING },
+  { label: "Penyuntingan & TLC",  pct: 20,   color: "warm", sub: "" },
+  { label: "Penyuntingan Gambar", pct: 0,    color: "cold", sub: "" },
+  { label: "Patch PC & versi Android", pct: null, status: "Dalam pengembangan", color: "cold", sub: "" },
+  { label: "Uji Kualitas (QC)",   pct: 50,   color: "warm", sub: "" }
 ];
 
 /* done/total = baris dialog. status dihitung otomatis: 0 = antrian, penuh = selesai, sisanya berjalan.
-   TODO(owner): baris terakhir = skrip 700_01mugai + 701_01; cek apakah itu memang Interlude + Bab Penutup. */
+   TODO(owner): baris terakhir = skrip 700_01mugai + 701_01; cek apakah itu memang Interlude + Bab Penutup.
+   Bab 1 belum selesai = 2.340 baris akhir Bab 1 (108_03–113_02_ero, bagian Obii). */
 const CHAPTERS = [
   { n: "PRO",  title: "Prolog (序章)",             sub: "Malam Natal di Gereja Otowa",                           done: 0,    total: 427 },
-  { n: "BAB 1", title: "Bab 1 : 音羽・冬",           sub: "Miyako Miyamura — \"I'm here now.\"",                    done: 2431, total: 7619 },
-  { n: "BAB 2", title: "Bab 2 : 音羽・夏",           sub: "Kei Shindou — \"The flower bloom in the night sky.\"",   done: 6237, total: 7176 },
-  { n: "INT",  title: "Interlude & Bab Penutup",   sub: "Percakapan di Gereja Otowa",                            done: 58,   total: 100 }
+  { n: "BAB 1", title: "Bab 1 : 音羽・冬",           sub: "Miyako Miyamura — \"I'm here now.\"",                    done: 5279, total: 7619 },
+  { n: "BAB 2", title: "Bab 2 : 音羽・夏",           sub: "Kei Shindou — \"The flower bloom in the night sky.\"",   done: 7176, total: 7176 },
+  { n: "INT",  title: "Interlude & Bab Penutup",   sub: "Percakapan di Gereja Otowa",                            done: 100,   total: 100 }
 ];
 
 /* Cara Main: belum ada link unduhan. Isi `url` kalau sudah rilis. */
