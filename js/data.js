@@ -1,44 +1,46 @@
-/* ── MANUAL 1: MONOLOG PEMBUKA YUUKO (00000000.ogg - 00000006.ogg) ──
-   Taruh 7 file suara hasil ekstrak GARbro ke dalam folder `audio/`
-   di sebelah file HTML ini (audio/00000000.ogg s/d 00000006.ogg).
+/* ── MANUAL 1: MONOLOG PEMBUKA YUUKO (prolog 000_01mugai) ──
+   Voice dari voice.paz (rilis EN MangaGamer), ID yuk-000_01-0003 s/d -0015
+   (baris .message 100–160). File ada di assets/audio/ dan TIDAK ikut di-commit
+   (lihat .gitignore); hapus baris itu kalau owner memutuskan audio ikut publish.
+   Kalau file tidak ada / gagal diputar, intro tetap jalan dengan bunyi chime.
 */
-const INTRO_BGM_URL = ""; // Opsional: isi "audio/bgm_prologue.ogg"
+const INTRO_BGM_URL = ""; // Opsional: isi "assets/audio/bgm_prologue.ogg"
 
 const INTRO_LINES = [
   {
     text: "Kurasa setiap orang setidaknya pernah satu kali berdoa kepada Tuhan dalam hidupnya.",
     bg: "",
-    audio: "audio/00000000.ogg"
+    audio: "assets/audio/yuk-000_01-0003.ogg"
   },
   {
     text: "Sekalipun tak mempercayai apa-apa, suatu saat pasti akan tiba hari ketika seseorang memanjatkan doa dengan hati yang tulus.",
     bg: "",
-    audio: "audio/00000001.ogg"
+    audio: "assets/audio/yuk-000_01-0005.ogg"
   },
   {
     text: "Sesuatu yang dicari oleh setiap orang.",
     bg: "",
-    audio: "audio/00000002.ogg"
+    audio: "assets/audio/yuk-000_01-0007.ogg"
   },
   {
     text: "Sesuatu yang didambakan oleh setiap orang.",
     bg: "",
-    audio: "audio/00000003.ogg"
+    audio: "assets/audio/yuk-000_01-0009.ogg"
   },
   {
     text: "Sesuatu yang ingin diraih dan digenggam dengan mengulurkan tangan itu—",
     bg: "",
-    audio: "audio/00000004.ogg"
+    audio: "assets/audio/yuk-000_01-0011.ogg"
   },
   {
     text: "Sesuatu yang berada di ujung sana, yang tercipta dari perasaan yang saling bertaut serta ikatan antarmanusia itu—",
     bg: "",
-    audio: "audio/00000005.ogg"
+    audio: "assets/audio/yuk-000_01-0013.ogg"
   },
   {
     text: "Itu pastilah——",
     bg: "",
-    audio: "audio/00000006.ogg"
+    audio: "assets/audio/yuk-000_01-0015.ogg"
   }
 ];
 
