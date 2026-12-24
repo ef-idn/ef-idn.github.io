@@ -45,7 +45,7 @@ const INTRO_LINES = [
 ];
 
 /* ── MANUAL 3: GALERI (TANPA DIALOG INDO BELUM QC, PAKAI TEKS JP ASLI) ──
-   Gambar: DRAF pilihan dari bg.paz (BG/CG non-H, tanpa spoiler besar), menunggu persetujuan owner. */
+   Gambar: pilihan dari bg.paz (BG/CG non-H, tanpa spoiler besar), disetujui owner 2026-12-24. */
 const GALLERY_ITEMS = [
   { imgUrl: "assets/img/galeri/01-gereja.webp", chapter: "Prolog · Malam Natal", title: "Gereja Otowa",         sub: "「過去の出来事を忘却しても、想いまで消えたわけじゃありません」", label: "CG 01", tone: "warm" },
   { imgUrl: "assets/img/galeri/02-malam-natal.webp", chapter: "Bab 1 · Musim Dingin", title: "Malam Natal Otowa",    sub: "「自分を嫌うなよ。自分を否定しちゃったら、なんにも始まらねぇよ」", label: "CG 02", tone: "warm" },
@@ -57,7 +57,7 @@ const GALLERY_ITEMS = [
 ];
 
 /* ── MANUAL 4: PARA TOKOH ──
-   DRAF 2026-12-24 untuk review owner: profil singkat tulisan sendiri, tanpa spoiler.
+   Disetujui owner 2026-12-24. Profil singkat tulisan sendiri, tanpa spoiler.
    Sprite dari st.paz (the first tale); tokoh the latter tale belum punya sprite di game ini. */
 const CHARACTERS = [
   {
