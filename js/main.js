@@ -367,7 +367,12 @@ GALLERY_ITEMS.forEach((g, i) => {
   const fr = document.createElement('article');
   fr.className = 'film-frame';
   fr.innerHTML = g.imgUrl
-    ? `<img src="${g.imgUrl}" alt="${g.title}" loading="lazy">`
+    ? `<img src="${g.imgUrl}" alt="" loading="lazy">
+       <div class="film-caption">
+         <span class="label film-caption-label">${g.chapter}</span>
+         <h3 class="film-caption-title">${g.title}</h3>
+         <p class="film-caption-sub" lang="ja">${g.sub}</p>
+       </div>`
     : `<div class="film-frame-scene">
          <span class="label">${g.chapter}</span>
          <div class="film-scene-center">
@@ -439,8 +444,8 @@ function openModal(i, trigger) {
   const c = CHARACTERS[i];
   const isFT = c.tale === 'first';
 
-  mImgEl.innerHTML = c.imgUrl
-    ? `<img src="${c.imgUrl}" alt="${c.name}">`
+  mImgEl.innerHTML = (c.fullUrl || c.imgUrl)
+    ? `<img src="${c.fullUrl || c.imgUrl}" alt="${c.name}">`
     : `<div class="modal-img-ph" lang="ja" aria-hidden="true">${c.nameJP}</div>`;
 
   mTaleEl.textContent = c.taleLabel;
@@ -586,37 +591,20 @@ const bText  = { done: 'Selesai', wip: 'Berjalan', queue: 'Antrian' };
 const fmtNum = n => n.toLocaleString('id-ID');
 CHAPTERS.forEach(ch => {
   const status = ch.done <= 0 ? 'queue' : ch.done >= ch.total ? 'done' : 'wip';
-  const pct = Math.floor(100 * ch.done / ch.total);
   const row = document.createElement('div'); row.className = 'chap-row';
   row.innerHTML = `
     <span class="chap-n">${ch.n}</span>
     <div class="chap-info">
       <span class="chap-t">${ch.title}</span>
       <span class="chap-sub">${ch.sub}</span>
-      <span class="chap-count">${fmtNum(ch.done)} / ${fmtNum(ch.total)} baris · ${pct}%</span>
     </div>
     <span class="badge ${bClass[status]}">${bText[status]}</span>`;
   chapList.appendChild(row);
 });
 
-/* ── CARA MAIN ────────────────────────────────────────────────── */
-const playGrid = document.getElementById('playGrid');
-PLAY_PATHS.forEach(p => {
-  const card = document.createElement('article');
-  card.className = `card play-card play-${p.id}`;
-  card.innerHTML = `
-    <div class="play-head">
-      <span class="label play-label">${p.label}</span>
-      <span class="badge b-wip">${p.status}</span>
-    </div>
-    <h3 class="play-title">${p.title}</h3>
-    <p class="play-needs">${p.needs}</p>
-    <ul class="play-points">${p.points.map(x => `<li>${x}</li>`).join('')}</ul>
-    ${p.url
-      ? `<a class="btn" href="${p.url}">Unduh</a>`
-      : `<span class="btn is-disabled" aria-disabled="true">Unduhan menyusul</span>`}`;
-  playGrid.appendChild(card);
-});
+/* ── TARGET RILIS ─────────────────────────────────────────────── */
+const progNote = document.getElementById('progNote');
+if (progNote) progNote.textContent = RELEASE_TARGET;
 
 /* ── MUNCUL SAAT DIGULIR ──────────────────────────────────────── */
 const revealEls = document.querySelectorAll('.reveal');

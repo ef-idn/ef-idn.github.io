@@ -44,18 +44,21 @@ const INTRO_LINES = [
   }
 ];
 
-/* ── MANUAL 3: GALERI (TANPA DIALOG INDO BELUM QC, PAKAI TEKS JP ASLI) ── */
+/* ── MANUAL 3: GALERI (TANPA DIALOG INDO BELUM QC, PAKAI TEKS JP ASLI) ──
+   Gambar: DRAF pilihan dari bg.paz (BG/CG non-H, tanpa spoiler besar), menunggu persetujuan owner. */
 const GALLERY_ITEMS = [
-  { imgUrl: "", chapter: "Prolog · Malam Natal", title: "Gereja Otowa",         sub: "「過去の出来事を忘却しても、想いまで消えたわけじゃありません」", label: "CG 01", tone: "warm" },
-  { imgUrl: "", chapter: "Bab 1 · Musim Dingin", title: "Malam Natal Otowa",    sub: "「自分を嫌うなよ。自分を否定しちゃったら、なんにも始まらねぇよ」", label: "CG 02", tone: "warm" },
-  { imgUrl: "", chapter: "Bab 1 · Atap Sekolah",  title: "Atap Akademi Otowa",   sub: "「一生懸命っていうのは、それだけで価値があるの!」",               label: "CG 03", tone: "warm" },
-  { imgUrl: "", chapter: "Bab 1 · Salju Putih",   title: "Pantai Otowa",         sub: "「嘘が下手なのはいいことだね。」",                               label: "CG 04", tone: "warm" },
-  { imgUrl: "", chapter: "Bab 2 · Musim Panas",   title: "Gimnasium Sekolah",    sub: "「なによりも大切にしなきゃいけないのは、今という時間だということを。」", label: "CG 05", tone: "cold" },
-  { imgUrl: "", chapter: "Bab 2 · Klub Film",     title: "Lensa Kamera Kyousuke", sub: "「好きになったら、もう“どうして”なんてどうでもよくなるんだよ」",   label: "CG 06", tone: "cold" },
-  { imgUrl: "", chapter: "Interlude · Gereja",    title: "Janji Malam Natal",    sub: "「この世に奇跡なんてものは存在しない。あるのは必然と偶然。」",     label: "CG 07", tone: "cold" }
+  { imgUrl: "assets/img/galeri/01-gereja.webp", chapter: "Prolog · Malam Natal", title: "Gereja Otowa",         sub: "「過去の出来事を忘却しても、想いまで消えたわけじゃありません」", label: "CG 01", tone: "warm" },
+  { imgUrl: "assets/img/galeri/02-malam-natal.webp", chapter: "Bab 1 · Musim Dingin", title: "Malam Natal Otowa",    sub: "「自分を嫌うなよ。自分を否定しちゃったら、なんにも始まらねぇよ」", label: "CG 02", tone: "warm" },
+  { imgUrl: "assets/img/galeri/03-atap.webp", chapter: "Bab 1 · Atap Sekolah",  title: "Atap Akademi Otowa",   sub: "「一生懸命っていうのは、それだけで価値があるの!」",               label: "CG 03", tone: "warm" },
+  { imgUrl: "assets/img/galeri/04-pantai.webp", chapter: "Bab 1 · Salju Putih",   title: "Pantai Otowa",         sub: "「嘘が下手なのはいいことだね。」",                               label: "CG 04", tone: "warm" },
+  { imgUrl: "assets/img/galeri/05-gimnasium.webp", chapter: "Bab 2 · Musim Panas",   title: "Gimnasium Sekolah",    sub: "「なによりも大切にしなきゃいけないのは、今という時間だということを。」", label: "CG 05", tone: "cold" },
+  { imgUrl: "assets/img/galeri/06-kamera.webp", chapter: "Bab 2 · Klub Film",     title: "Lensa Kamera Kyousuke", sub: "「好きになったら、もう“どうして”なんてどうでもよくなるんだよ」",   label: "CG 06", tone: "cold" },
+  { imgUrl: "assets/img/galeri/07-janji.webp", chapter: "Interlude · Gereja",    title: "Janji Malam Natal",    sub: "「この世に奇跡なんてものは存在しない。あるのは必然と偶然。」",     label: "CG 07", tone: "cold" }
 ];
 
-/* ── MANUAL 4: POTRET KARAKTER (ISI `imgUrl` JIKA ADA GAMBAR KARAKTER) ── */
+/* ── MANUAL 4: PARA TOKOH ──
+   DRAF 2026-12-24 untuk review owner: profil singkat tulisan sendiri, tanpa spoiler.
+   Sprite dari st.paz (the first tale); tokoh the latter tale belum punya sprite di game ini. */
 const CHARACTERS = [
   {
     name: "Hiro Hirono",
@@ -67,8 +70,9 @@ const CHARACTERS = [
     birth: "9 September (Virgo)",
     stats: "165 cm / 52 kg",
     motif: "Pena Manga 'Nagi Shindou'",
-    imgUrl: "",
-    desc: "Siswa Akademi Otowa yang diam-diam memiliki identitas kedua sebagai mangaka shōjo profesional dengan nama pena 'Nagi Shindou' (新堂 凪). Putra sulung dari keluarga seniman (ayah dan kakaknya, Nagi, adalah pelukis terkenal). Sifat aslinya serius dan baik hati, namun agak bimbang dan sering dijahili oleh para perempuan di sekitarnya.",
+    imgUrl: "assets/img/tokoh/hiro-kartu.webp",
+    fullUrl: "assets/img/tokoh/hiro.webp",
+    desc: "Siswa Akademi Otowa yang lebih sering bolos karena diam-diam bekerja sebagai komikus. Kelihatan santai dan malas, tapi sangat serius soal karyanya.",
     quote: "「自分を嫌うなよ。自分を否定しちゃったら、なんにも始まらねぇよ」"
   },
   {
@@ -81,8 +85,9 @@ const CHARACTERS = [
     birth: "8 September (Virgo)",
     stats: "162 cm / 47 kg (88-57-83)",
     motif: "Sepeda Malam Natal",
-    imgUrl: "",
-    desc: "Gadis berwajah cantik, nilai akademik tinggi, dan serbabisa dalam olahraga, namun dikenal di sekolah sebagai pribadi yang impulsif dan suka membolos karena benci dikekang rutinitas. Meski mudah bosan pada banyak hal, begitu menemukan sesuatu yang menarik perhatiannya—seperti Hiro—ia akan langsung mendekatinya tanpa ragu.",
+    imgUrl: "assets/img/tokoh/miyako-kartu.webp",
+    fullUrl: "assets/img/tokoh/miyako.webp",
+    desc: "Gadis spontan yang tiba-tiba masuk ke hidup Hiro di malam Natal. Ceria, berani, dan susah ditebak; kalau sudah tertarik pada sesuatu, ia tidak akan melepaskannya begitu saja.",
     quote: "「いっぱい面倒抱えて無茶ばっかりしてるのに、逃げることはできないの？」"
   },
   {
@@ -95,8 +100,9 @@ const CHARACTERS = [
     birth: "2 Juni (Gemini)",
     stats: "150 cm / 40 kg (76-55-79)",
     motif: "Bola Basket & Langit Musim Panas",
-    imgUrl: "",
-    desc: "Kakak dari pasangan kembar identik Shindou. Meski bertubuh mungil, ia sudah menjadi pemain reguler klub basket sejak kelas satu. Berwatak kompetitif, tak kenal takut, dan terkadang berbicara kasar seperti laki-laki akibat pengaruh teman masa kecilnya, Hiro—namun sebenarnya mudah tersipu malu saat melakukan kesalahan dan canggung dalam urusan asmara.",
+    imgUrl: "assets/img/tokoh/kei-kartu.webp",
+    fullUrl: "assets/img/tokoh/kei.webp",
+    desc: "Teman masa kecil Hiro dan andalan klub basket meski bertubuh mungil. Kompetitif dan blak-blakan, tapi gampang salah tingkah kalau sudah menyangkut perasaan.",
     quote: "「時間は流れてるんだから、立ち止まってなんていられないのよね」"
   },
   {
@@ -109,8 +115,9 @@ const CHARACTERS = [
     birth: "29 November (Sagittarius)",
     stats: "171 cm / 60 kg",
     motif: "Kamera Video Klub Film",
-    imgUrl: "",
-    desc: "Kameramen klub film (Eiken) dan sahabat Hiro. Sekilas tampak santai dan suka menggoda perempuan, namun memiliki pengamatan yang tajam dan pergaulan luas berkat perannya sebagai negosiator klub. Dalam urusan pembuatan film, ia menempatkan kualitas karya di atas segalanya hingga kerap dianggap tak peka oleh anggota klub lainnya.",
+    imgUrl: "assets/img/tokoh/kyousuke-kartu.webp",
+    fullUrl: "assets/img/tokoh/kyousuke.webp",
+    desc: "Anggota klub film yang hampir tak pernah lepas dari kamera videonya. Ia sedang memburu satu adegan sempurna untuk film yang ingin ia buat.",
     quote: "「終わらないよ。あきらめなければ、終わらない。俺は何度でも挑戦する。」"
   },
   {
@@ -123,8 +130,9 @@ const CHARACTERS = [
     birth: "21 Juni (Gemini)",
     stats: "157 cm / 42 kg (82-56-83)",
     motif: "Bulu Putih & Gereja Otowa",
-    imgUrl: "",
-    desc: "Perempuan yang mengaku sedang menunggu seseorang di gereja Otowa. Meskipun mengenakan pakaian menyerupai biarawati, ia bukan bagian dari pengurus gereja. Identitas aslinya diselimuti misteri; ia sering berkeliling kota dan muncul tiba-tiba di hadapan orang-orang yang menarik perhatiannya untuk meninggalkan nasihat maupun peringatan penuh makna.",
+    imgUrl: "assets/img/tokoh/yuuko-kartu.webp",
+    fullUrl: "assets/img/tokoh/yuuko.webp",
+    desc: "Gadis misterius bertopi hitam yang sering terlihat di gereja Otowa. Pendengar yang baik, tapi jarang bercerita tentang dirinya sendiri.",
     quote: "「大事なことは探すということです。探し続けることです大切なものを――幸せをね」"
   },
   {
@@ -138,7 +146,7 @@ const CHARACTERS = [
     stats: "173 cm / 60 kg",
     motif: "Janji Malam Natal",
     imgUrl: "",
-    desc: "Pria yang kerap terlihat di gereja Otowa. Berpenampilan seperti guru eksakta namun sering disangka menakutkan karena tatapan dan sikapnya yang dingin. Sama seperti Yuuko, ia kerap muncul di sekitar kota dan memberikan peringatan lugas kepada para tokoh muda, sembari menjaga Chihiro sebagai walinya.",
+    desc: "Pria berambut perak yang kerap terlihat di sekitar gereja Otowa. Bicaranya dingin dan sinis, tapi diam-diam ia memperhatikan orang-orang di sekitarnya.",
     quote: "「どんなに傷つけられても壊れないものがある。消えない想いだってあるんだよ」"
   },
   {
@@ -152,7 +160,7 @@ const CHARACTERS = [
     stats: "151 cm / 38 kg (77-53-78)",
     motif: "Buku Harian 13 Jam & Stasiun Tua",
     imgUrl: "",
-    desc: "Adik kembar identik Kei yang berwatak tenang dan menyukai sastra—kebalikan dari sang kakak. Terlihat kalem dan dewasa, tetapi saat diajak mengobrol ia memiliki sisi polos dan sedikit linglung. Akibat kecelakaan saat kecil, ia kehilangan penglihatan di mata kirinya dan mengidap gangguan ingatan khusus yang membuatnya hanya mampu menyimpan ingatan baru selama 13 jam.",
+    desc: "Adik kembar Kei yang pendiam dan suka membaca. Ada satu hal tentang dirinya yang membuat hari-harinya berbeda dari orang lain.",
     quote: "「好きな人に好きだと言えることは、本当に、びっくりするくらい幸せなことでした」"
   },
   {
@@ -166,7 +174,7 @@ const CHARACTERS = [
     stats: "159 cm / 50 kg",
     motif: "Novel Asli & Stasiun Kereta",
     imgUrl: "",
-    desc: "Pemuda blasteran yang memiliki ayah seorang arsitek berkebangsaan Jerman. Bersikap sopan dan realistis dalam keseharian. Karena sejak kecil sering berpindah-pindah negara mengikuti pekerjaan ayahnya, ia tumbuh tanpa pernah merasakan persahabatan mendalam maupun cinta pertama, serta menghabiskan waktunya dengan melahap novel dalam bahasa aslinya.",
+    desc: "Siswa santai yang gemar membaca dan suka menyendiri. Sebuah pertemuan di stasiun tua mengubah hari-harinya yang biasa.",
     quote: "「涙は我慢すると強くなれる時と、流して優しくなれる時があるんだ」"
   },
   {
@@ -179,8 +187,9 @@ const CHARACTERS = [
     birth: "22 Desember (Capricorn)",
     stats: "156 cm / 44 kg (80-58-82)",
     motif: "Manga Shōjo & Semangat Musim Panas",
-    imgUrl: "",
-    desc: "Gadis penuh semangat dari klub basket sekolah afiliasi Otowa. Adik kelas sekaligus penggemar fanatik Kei Shindou, serta pencinta berat manga shōjo. Berwatak jujur, blak-blakan, dan sangat ramah hingga kerap kurang waspada terhadap sekitar.",
+    imgUrl: "assets/img/tokoh/mizuki-kartu.webp",
+    fullUrl: "assets/img/tokoh/mizuki.webp",
+    desc: "Sepupu Kyousuke yang ceria dan bersemangat. Di the first tale ia baru muncul sekilas; kisahnya sendiri diceritakan di the latter tale.",
     quote: "「正しさと愚かさ、強さと弱さ、夢と現実――二枚が揃うことで本当に羽ばたくことが出来ると思います」"
   },
   {
@@ -194,7 +203,7 @@ const CHARACTERS = [
     stats: "177 cm / 61 kg",
     motif: "Biola & Melodi Klasik",
     imgUrl: "",
-    desc: "Violinis profesional berbakat yang pernah bersekolah di Akademi Otowa sebelum memutuskan keluar dan belajar musik ke Jerman. Di luar tampak ceria dan bebas, namun sesungguhnya seorang realis sejati yang sengaja bersikap santai untuk menyembunyikan kerja keras serta penyakit jantung yang dideritanya.",
+    desc: "Pemain biola berbakat yang tinggal di Otowa. Tenang dan sopan, ia punya kebiasaan memberi nasihat yang tak terduga.",
     quote: "「楽しいことをたくさんやれ。友達と遊べ。好きな女の子を大事にしろ。夢を見つけて、必ず叶えろ」"
   }
 ];
@@ -211,112 +220,34 @@ const CHARACTERS = [
      links   : opsional, mis. [{ label: "X", url: "https://x.com/..." }]; hanya http(s).
    Semua kolom TODO diisi owner; jangan mengarang bio atau link. */
 const STAFF = [
-  {
-    name: "Lo",
-    role: "Ketua Proyek & Pemrograman",
-    avatar: "",   // TODO(owner): assets/img/staff/lo.webp
-    parts: ["Sistem patch MUSICA", "Integrasi skrip", "Web"],
-    bio: "",      // TODO(owner)
-    links: []     // TODO(owner): opsional
-  },
-  {
-    name: "Kijang",
-    role: "Penerjemah Utama",
-    status: "Selesai",
-    avatar: "",   // TODO(owner)
-    parts: ["Bab 1 (bagian tengah)"],   // handout 104_01–108_02
-    bio: "",      // TODO(owner)
-    links: []
-  },
-  {
-    name: "Obii",
-    role: "Penerjemah Utama",
-    status: "Berjalan",
-    avatar: "",   // TODO(owner)
-    parts: ["Prolog", "Bab 1 (bagian akhir)"],   // handout 000_01mugai, 108_03–113_02_ero
-    bio: "",      // TODO(owner)
-    links: []
-  },
-  {
-    name: "Ajang",
-    role: "Penerjemah",
-    status: "Selesai",
-    avatar: "",   // TODO(owner)
-    parts: ["Bab 2 (bagian akhir)", "Interlude"],   // handout 216_01–218_01, 700_01mugai
-    bio: "",      // TODO(owner)
-    links: []
-  },
-  {
-    name: "Menyusul",   // TODO(owner): nama editor
-    role: "Penyuntingan & TLC",
-    avatar: "",
-    parts: ["Penyelarasan diksi & konteks terjemahan"],
-    bio: "",
-    links: []
-  },
-  {
-    name: "Menyusul",   // TODO(owner): nama QC
-    role: "Uji Kualitas (QC)",
-    avatar: "",
-    parts: ["Pengujian teks di dalam game"],
-    bio: "",
-    links: []
-  }
+  { name: "Acqua Eterna", role: "Lead & QC", avatar: "assets/img/staff/acqua-eterna.webp", parts: [], bio: "", links: [] },
+  { name: "Malvin", role: "Translator & QC", status: "Selesai", avatar: "assets/img/staff/malvin.webp", parts: [], bio: "", links: [] },
+  { name: "Obii", role: "Translator", status: "Selesai", avatar: "assets/img/staff/obii.webp", parts: [], bio: "", links: [] },
+  { name: "Ajang", role: "Translator", status: "Selesai", avatar: "assets/img/staff/ajang.webp", parts: [], bio: "", links: [] },
+  { name: "Kijang", role: "Translator", status: "Selesai", avatar: "assets/img/staff/kijang.webp", parts: [], bio: "", links: [] },
+  { name: "KmK", role: "Translator & QC", status: "Selesai", avatar: "assets/img/staff/kmk.webp", parts: [], bio: "", links: [] },
+  { name: "Synx", role: "Translator & QC", status: "Selesai", avatar: "assets/img/staff/synx.webp", parts: [], bio: "", links: [] },
+  { name: "TomiBond", role: "Translator", status: "Selesai", avatar: "assets/img/staff/tomibond.webp", parts: [], bio: "", links: [] }
 ];
 
-/* Keputusan owner 2026-12-24: terjemahan dianggap selesai kecuali bagian Obii
-   (Prolog 000_01mugai + akhir Bab 1 108_03–113_02_ero). Total = baris .message skrip EN
-   (musica-re work/sc_en), sama dengan jumlah per bab di bawah. */
-const TL_SOURCE_DATE = "24 Des 2026";
-const TL_REMAINING = "Prolog & akhir Bab 1 (bagian Obii)";
+/* Status (owner 2026-12-24): terjemahan 100%, tinggal QC dan editing, target rilis awal tahun depan.
+   Jangan tampilkan persen per bab atau bagian/anggota yang belum selesai.
+   pct: null = tanpa angka, tampil teks `status` saja. */
+const RELEASE_TARGET = "Target rilis awal tahun depan.";
 
-/* pct: null = tanpa angka, tampil teks `status` saja. */
 const PROGRESS = [
-  { label: "Penerjemahan",        pct: 82,   color: "warm", sub: "12.555 / 15.322 baris dialog · sisa: " + TL_REMAINING },
-  { label: "Penyuntingan & TLC",  pct: 20,   color: "warm", sub: "" },
-  { label: "Penyuntingan Gambar", pct: 0,    color: "cold", sub: "" },
-  { label: "Patch PC & versi Android", pct: null, status: "Dalam pengembangan", color: "cold", sub: "" },
-  { label: "Uji Kualitas (QC)",   pct: 50,   color: "warm", sub: "" }
+  { label: "Penerjemahan",             pct: 100,  color: "warm", sub: "15.322 baris dialog" },
+  { label: "Editing",                  pct: null, status: "Berjalan", color: "warm", sub: "" },
+  { label: "Uji Kualitas (QC)",        pct: null, status: "Berjalan", color: "warm", sub: "" },
+  { label: "Patch PC & versi Android", pct: null, status: "Dalam pengembangan", color: "cold", sub: "" }
 ];
 
-/* done/total = baris dialog. status dihitung otomatis: 0 = antrian, penuh = selesai, sisanya berjalan.
-   TODO(owner): baris terakhir = skrip 700_01mugai + 701_01; cek apakah itu memang Interlude + Bab Penutup.
-   Bab 1 belum selesai = 2.340 baris akhir Bab 1 (108_03–113_02_ero, bagian Obii). */
+/* Daftar bab: semua selesai diterjemahkan; tanpa angka per bab. */
 const CHAPTERS = [
-  { n: "PRO",  title: "Prolog (序章)",             sub: "Malam Natal di Gereja Otowa",                           done: 0,    total: 427 },
-  { n: "BAB 1", title: "Bab 1 : 音羽・冬",           sub: "Miyako Miyamura — \"I'm here now.\"",                    done: 5279, total: 7619 },
+  { n: "PRO",  title: "Prolog (序章)",             sub: "Malam Natal di Gereja Otowa",                           done: 427,    total: 427 },
+  { n: "BAB 1", title: "Bab 1 : 音羽・冬",           sub: "Miyako Miyamura — \"I'm here now.\"",                    done: 7619, total: 7619 },
   { n: "BAB 2", title: "Bab 2 : 音羽・夏",           sub: "Kei Shindou — \"The flower bloom in the night sky.\"",   done: 7176, total: 7176 },
   { n: "INT",  title: "Interlude & Bab Penutup",   sub: "Percakapan di Gereja Otowa",                            done: 100,   total: 100 }
 ];
 
-/* Cara Main: belum ada link unduhan. Isi `url` kalau sudah rilis. */
-const PLAY_PATHS = [
-  {
-    id: "pc",
-    label: "PC (Windows)",
-    title: "Patch untuk ef — the first tale. versi Inggris (MangaGamer)",
-    needs: "Butuh game asli versi Inggris rilisan MangaGamer.",
-    points: [
-      "Perbaikan spasi teks",
-      "Nama pembicara ditampilkan dalam tanda [ ]",
-      "Pilihan bahasa EN / ID di dalam game",
-      "Font bawaan Segoe UI"
-    ],
-    status: "Dalam pengembangan",
-    url: ""
-  },
-  {
-    id: "android",
-    label: "Android",
-    title: "musica-emu, emulator MUSICA buatan tim",
-    needs: "Salin folder game yang sudah di-patch di PC ke HP.",
-    points: [
-      "Library untuk memilih game",
-      "Continue dari posisi terakhir",
-      "Q.Save / Q.Load",
-      "Lip sync saat voice diputar"
-    ],
-    status: "Dalam pengembangan",
-    url: ""
-  }
-];
+

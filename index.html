@@ -6,15 +6,15 @@
 <title>ef — a fairy tale of the two. | Indonesia Fan Translation</title>
 <meta name="description" content="Proyek terjemahan penggemar (fan translation) nirlaba ef — the first tale. ke Bahasa Indonesia: status terjemahan, para tokoh, dan cara main di PC & Android." />
 <meta name="theme-color" content="#0b1018" />
-<link rel="canonical" href="https://n1a6f5-glitch.github.io/ef-id/" />
+<link rel="canonical" href="https://ef-idn.github.io/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="ef — IDN" />
 <meta property="og:locale" content="id_ID" />
-<meta property="og:url" content="https://n1a6f5-glitch.github.io/ef-id/" />
+<meta property="og:url" content="https://ef-idn.github.io/" />
 <meta property="og:title" content="ef — the first tale. · Proyek Terjemahan Bahasa Indonesia" />
 <meta property="og:description" content="Fan translation nirlaba ef — the first tale. ke Bahasa Indonesia. Lihat status terjemahan, para tokoh, tim, dan cara main di PC &amp; Android." />
-<meta property="og:image" content="https://n1a6f5-glitch.github.io/ef-id/assets/img/og-image.jpg" />
-<meta property="og:image:secure_url" content="https://n1a6f5-glitch.github.io/ef-id/assets/img/og-image.jpg" />
+<meta property="og:image" content="https://ef-idn.github.io/assets/img/og-image.jpg" />
+<meta property="og:image:secure_url" content="https://ef-idn.github.io/assets/img/og-image.jpg" />
 <meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -324,7 +324,10 @@
     <h2 class="s-title reveal" id="progressTitle">Status Terjemahan</h2>
 
     <div class="progress-layout">
-      <div id="progBars" class="reveal"></div>
+      <div class="reveal">
+        <div id="progBars"></div>
+        <p class="prog-note" id="progNote"></p>
+      </div>
       <div class="chap-list reveal">
         <div class="chap-header label">
           <span>ef — the first tale.</span>
@@ -337,8 +340,29 @@
     <div id="play" class="play-block">
       <p class="label s-index reveal">06 · Cara Main</p>
       <h2 class="s-title reveal">Cara Main</h2>
-      <p class="play-intro reveal">Patch ini tidak menyertakan game. Kamu tetap perlu punya salinan asli <em>ef — the first tale.</em> versi Inggris.</p>
-      <div class="play-grid reveal" id="playGrid"></div>
+      <p class="play-intro reveal">Ada dua cara main: di PC pakai patch, di Android pakai emulator buatan kami sendiri. Dua-duanya belum rilis, link unduhan menyusul.</p>
+      <div class="play-grid reveal">
+        <article class="card play-card play-pc" aria-labelledby="playPc">
+          <h3 class="play-title" id="playPc">PC (Windows)</h3>
+          <ul class="play-points">
+            <li>Butuh ef – the first tale versi Inggris dari MangaGamer. Versi Steam (All Ages) belum didukung.</li>
+            <li>Patch-nya nanti berupa patcher: pilih folder game, sisanya otomatis. File exe asli dicadangkan dulu, jadi aman kalau mau balik.</li>
+            <li>Di dalam game bisa pilih bahasa Inggris atau Indonesia.</li>
+            <li>Sekalian kami perbaiki beberapa hal bawaan game: jarak huruf yang suka berantakan, font default, dan nama karakter di kotak dialog.</li>
+          </ul>
+        </article>
+        <article class="card play-card play-android" aria-labelledby="playAndroid">
+          <h3 class="play-title" id="playAndroid">Android</h3>
+          <ul class="play-points">
+            <li>Untuk Android kami bikin emulator sendiri khusus engine MUSICA, namanya musica-emu.</li>
+            <li>Kamu tetap butuh file game versi PC. Folder game disalin ke HP, lalu dibuka lewat aplikasinya.</li>
+            <li>Yang sudah jalan: dialog, pilihan, suara, save/load, quick save, auto, dan skip.</li>
+            <li>musica-emu akan kami bagikan begitu siap. Sebelum patch Indonesia rilis, kalian sudah bisa main versi Inggrisnya dulu.</li>
+            <li>Untuk sekarang baru ef – the first tale yang didukung.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="play-status reveal"><span class="label">Status:</span> terjemahan sudah 100%, sekarang tinggal QC dan editing. Target rilis awal tahun depan.</p>
     </div>
   </div>
 </section>
