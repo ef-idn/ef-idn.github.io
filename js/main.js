@@ -602,10 +602,6 @@ CHAPTERS.forEach(ch => {
   chapList.appendChild(row);
 });
 
-/* ── TARGET RILIS ─────────────────────────────────────────────── */
-const progNote = document.getElementById('progNote');
-if (progNote) progNote.textContent = RELEASE_TARGET;
-
 /* ── MUNCUL SAAT DIGULIR ──────────────────────────────────────── */
 const revealEls = document.querySelectorAll('.reveal');
 const progItems = document.querySelectorAll('.prog-item');

@@ -230,10 +230,9 @@ const STAFF = [
   { name: "TomiBond", role: "Translator", status: "Selesai", avatar: "assets/img/staff/tomibond.webp", parts: [], bio: "", links: [] }
 ];
 
-/* Status (owner 2026-12-24): terjemahan 100%, tinggal QC dan editing, target rilis awal tahun depan.
+/* Status (owner 2026-12-24): terjemahan 100%, tinggal QC dan editing.
    Jangan tampilkan persen per bab atau bagian/anggota yang belum selesai.
    pct: null = tanpa angka, tampil teks `status` saja. */
-const RELEASE_TARGET = "Target rilis awal tahun depan.";
 
 const PROGRESS = [
   { label: "Penerjemahan",             pct: 100,  color: "warm", sub: "15.322 baris dialog" },

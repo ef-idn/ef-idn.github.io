@@ -754,7 +754,8 @@ strong { font-weight: 600; color: var(--text); }
 }
 
 .prog-item + .prog-item { margin-top: var(--s-5); }
-.prog-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s-2); }
+.prog-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); margin-bottom: var(--s-2); }
+.prog-head .badge { flex-shrink: 0; white-space: nowrap; }
 .prog-pct { font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
 .prog-track { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .prog-fill { height: 100%; width: 0; background: var(--warm); transition: width 1.2s var(--ease); }
@@ -762,7 +763,6 @@ strong { font-weight: 600; color: var(--text); }
 /* Tanpa angka: garis putus-putus tipis, tanpa animasi lebar */
 .prog-track.is-indeterminate { background: repeating-linear-gradient(90deg, var(--line-2) 0 10px, transparent 10px 16px); }
 .prog-track.is-indeterminate .prog-fill { display: none; }
-.prog-note { margin-top: var(--s-6); font-size: var(--fs-lg); font-family: var(--font-display); font-style: italic; color: var(--text); }
 .play-status { margin-top: var(--s-6); color: var(--muted); }
 .play-status .label { color: var(--warm); margin-right: var(--s-2); }
 .prog-sub { margin-top: var(--s-2); font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
