@@ -50,21 +50,21 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   // Ikon tunggu seperti di MUSICA (segitiga terbalik + garis bawah)
   const WAIT_CURSOR_HTML = `<span class="vn-wait-cursor" aria-hidden="true"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><polygon points="1,2 15,2 8,11" fill="currentColor"/><rect x="1.5" y="13" width="13" height="2" fill="currentColor"/></svg></span>`;
 
-  const TYPE_MS = 28;           // kecepatan ketik tanpa voice
-  const VOICE_GAP_MS = 400;     // jeda setelah voice selesai sebelum baris berikutnya
-  const VOICE_WAIT_MS = 2500;   // voice belum mulai selama ini: teks jalan duluan
-  const VOICE_LEAD_S = 0.3;     // hening di awal tiap berkas voice
-  const VOICE_TAIL_S = 0.35;    // hening di akhir tiap berkas voice
+  const TYPE_MS = 28;          // kecepatan ketik dasar (ms per huruf)
+  const TYPE_MS_MAX = 45;      // paling lambat saat menyesuaikan voice
+  const VOICE_TEXT_SHARE = 0.8; // teks selesai sedikit sebelum voice habis
+  const VOICE_GAP_MS = 350;    // jeda antar kalimat, dihitung dari suara ke suara
+  const VOICE_WAIT_MS = 1200;  // batas menunggu voice yang belum selesai diunduh
   let idx = -1;
   let typeTimer = null;
   let titleTimer = null;
   let typing = false;
   let inTitleReveal = false;
   let muted = false;
-  let shown = 0;            // jumlah huruf baris ini yang sudah tampil
-  let voiceEl = null;       // satu elemen dipakai ulang: izin putar dari ketukan pertama tetap berlaku (iOS)
-  let lineToken = 0;        // naik tiap ganti baris / voice dihentikan; event voice lama diabaikan
-  let voiceWaitTimer = null;
+  let voices = null;        // per baris: Promise<{ buffer, from, length } | null>
+  let voiceNode = null;     // voice yang sedang berbunyi (Web Audio)
+  let voiceEl = null;       // cadangan bila voice tidak bisa disiapkan (mis. dibuka lewat file://)
+  let lineToken = 0;        // naik tiap ganti baris / voice dihentikan; proses baris lama diabaikan
   let autoTimer = null;
   let bgmAudio = null;
   let audioCtx = null;
@@ -150,11 +150,32 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     bgmAudio.play().catch(() => {});
   }
 
+  // Unduh + decode semua voice di awal, dan catat letak suaranya supaya hening
+  // di awal/akhir berkas tidak ikut jadi jeda antar kalimat.
+  async function loadVoice(src) {
+    try {
+      const res = await fetch(src);
+      if (!res.ok) return null;
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const buffer = await new OAC(1, 1, 44100).decodeAudioData(await res.arrayBuffer());
+      const d = buffer.getChannelData(0);
+      let s = 0, e = d.length - 1;
+      while (s < e && Math.abs(d[s]) < 0.01) s++;
+      while (e > s && Math.abs(d[e]) < 0.01) e--;
+      const from = Math.max(0, s / buffer.sampleRate - 0.04);
+      const to = Math.min(buffer.duration, e / buffer.sampleRate + 0.08);
+      return { buffer, from, length: to - from };
+    } catch (err) { return null; }
+  }
+  function prepareVoices() {
+    if (!voices) voices = INTRO_LINES.map(l => l.audio ? loadVoice(l.audio) : Promise.resolve(null));
+  }
+
   function stopVoice() {
     lineToken++;
-    clearTimeout(voiceWaitTimer);
     clearTimeout(autoTimer);
-    if (voiceEl) voiceEl.pause();
+    if (voiceNode) { try { voiceNode.stop(); } catch (e) {} voiceNode = null; }
+    if (voiceEl) { voiceEl.pause(); voiceEl = null; }
   }
 
   function stopAllAudio() {
@@ -162,61 +183,57 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     if (bgmAudio) { bgmAudio.pause(); }
   }
 
-  function showChars(n) {
+  function startTyping(ms) {
+    if (!typing) return;
     const chars = Array.from(INTRO_LINES[idx].text);
-    if (n > shown) {
-      shown = Math.min(n, chars.length);
-      textEl.textContent = chars.slice(0, shown).join('');
-    }
-    if (shown >= chars.length) finishTyping();
-  }
-
-  // Tanpa voice (mute / gagal dimuat): kecepatan tetap, lanjut dengan klik
-  function typeByClock() {
-    clearInterval(typeTimer);
-    typeTimer = setInterval(() => showChars(shown + 1), TYPE_MS);
-  }
-
-  // Dengan voice: jumlah huruf mengikuti posisi putar
-  function typeByVoice(a) {
-    if (!isFinite(a.duration) || a.duration <= 0) { typeByClock(); return; }
-    const total = Array.from(INTRO_LINES[idx].text).length;
-    const span = Math.max(a.duration - VOICE_LEAD_S - VOICE_TAIL_S, 0.1);
+    let ci = 0;
     clearInterval(typeTimer);
     typeTimer = setInterval(() => {
-      showChars(Math.floor(total * (a.currentTime - VOICE_LEAD_S) / span));
-    }, TYPE_MS);
+      if (ci >= chars.length) { finishTyping(); return; }
+      textEl.textContent += chars[ci];
+      ci++;
+    }, ms);
   }
 
-  // Voice baris ini. Selesai diputar = lanjut otomatis; gagal = bunyi chime + waktu lama.
-  function playLineVoice(src, stepIndex) {
+  // Teks dan voice mulai bersamaan; voice habis = lanjut otomatis.
+  async function playLineVoice(i) {
     const token = lineToken;
     const live = () => token === lineToken;
-    const a = voiceEl || (voiceEl = new Audio());
-    const fail = () => {
-      if (!live()) return;
-      stopVoice();
-      playChimeNote(stepIndex, false);
-      if (typing) typeByClock();
-    };
-    a.onplaying = () => {
-      if (!live()) return;
-      clearTimeout(voiceWaitTimer);
-      if (typing) typeByVoice(a);
-    };
-    a.onended = () => {
-      if (!live()) return;
-      if (typing) finishTyping();
-      autoTimer = setTimeout(() => { if (live()) nextLine(); }, VOICE_GAP_MS);
-    };
-    a.onerror = fail;
-    a.src = src;
-    a.play().catch(fail);
-    voiceWaitTimer = setTimeout(() => { if (live() && typing) typeByClock(); }, VOICE_WAIT_MS);
+    const line = INTRO_LINES[i];
+    prepareVoices();
+    const v = await Promise.race([voices[i], new Promise(res => setTimeout(res, VOICE_WAIT_MS, null))]);
+    if (!live()) return;
 
-    // Siapkan voice baris berikutnya di cache supaya tidak ada jeda unduh
-    const next = INTRO_LINES[stepIndex + 1];
-    if (next && next.audio) fetch(next.audio).catch(() => {});
+    if (v) {
+      try {
+        if (!unlockAudioCtx()) throw new Error('tanpa Web Audio');
+        const node = audioCtx.createBufferSource();
+        node.buffer = v.buffer;
+        node.connect(audioCtx.destination);
+        node.onended = () => {
+          if (!live()) return;
+          if (typing) finishTyping();
+          autoTimer = setTimeout(() => { if (live()) nextLine(); }, VOICE_GAP_MS);
+        };
+        node.start(0, v.from, v.length);
+        voiceNode = node;
+        const ms = v.length * 1000 * VOICE_TEXT_SHARE / Array.from(line.text).length;
+        startTyping(Math.min(TYPE_MS_MAX, Math.max(TYPE_MS, ms)));
+        return;
+      } catch (err) {}
+    }
+
+    // Cadangan: putar biasa dengan kecepatan dasar, lanjut dengan klik
+    const el = voiceEl = new Audio(line.audio);
+    let failed = false;
+    const fail = () => {
+      if (failed || !live()) return;
+      failed = true;
+      playChimeNote(i, false);
+    };
+    el.addEventListener('error', fail);
+    el.play().catch(fail);
+    startTyping(TYPE_MS);
   }
 
   function typeLine(i) {
@@ -231,14 +248,13 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 
     stopVoice();
     clearInterval(typeTimer);
-    shown = 0;
     textEl.textContent = '';
     typing = true;
     if (REDUCED_MOTION) finishTyping();
 
-    if (line.audio && !muted) { playLineVoice(line.audio, i); return; }
+    if (line.audio && !muted) { playLineVoice(i); return; }
     playChimeNote(i, false);
-    if (typing) typeByClock();
+    startTyping(TYPE_MS);
   }
 
   function finishTyping() {
@@ -318,6 +334,7 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   }
 
   function resetToStartOverlay() {
+    prepareVoices();
     clearInterval(typeTimer);
     clearTimeout(titleTimer);
     stopAllAudio();
@@ -339,6 +356,7 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   if (getSeenFlag()) {
     introEl.classList.add('hide');
   } else {
+    prepareVoices();
     document.body.style.overflow = 'hidden';
     setPageInert(true);
     startEl.focus();
@@ -357,8 +375,9 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     muteBtn.setAttribute('aria-pressed', String(muted));
     muteBtn.textContent = muted ? '✕' : '♪';
     if (muted) {
+      const waiting = typing && !textEl.textContent; // voice belum sempat mulai
       stopAllAudio();
-      if (typing) typeByClock();
+      if (waiting) startTyping(TYPE_MS);
     }
   });
 
