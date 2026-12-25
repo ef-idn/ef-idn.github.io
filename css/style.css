@@ -370,6 +370,7 @@ strong { font-weight: 600; color: var(--text); }
   color: var(--text);
   text-shadow: 0 1px 8px rgba(0, 0, 0, .9);
 }
+.vn-intro-text.is-leaving { opacity: 0; transition: opacity .2s ease; }
 
 .vn-wait-cursor {
   display: inline-block;

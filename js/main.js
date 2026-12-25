@@ -50,10 +50,9 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   // Ikon tunggu seperti di MUSICA (segitiga terbalik + garis bawah)
   const WAIT_CURSOR_HTML = `<span class="vn-wait-cursor" aria-hidden="true"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><polygon points="1,2 15,2 8,11" fill="currentColor"/><rect x="1.5" y="13" width="13" height="2" fill="currentColor"/></svg></span>`;
 
-  const TYPE_MS = 28;          // kecepatan ketik dasar (ms per huruf)
-  const TYPE_MS_MAX = 45;      // paling lambat saat menyesuaikan voice
-  const VOICE_TEXT_SHARE = 0.8; // teks selesai sedikit sebelum voice habis
-  const VOICE_GAP_MS = 350;    // jeda antar kalimat, dihitung dari suara ke suara
+  // Alur seperti prolog di game: teks + voice mulai bersamaan, tunggu klik, fade singkat, kalimat berikutnya.
+  const TYPE_MS = 28;          // kecepatan ketik tanpa voice (ms per huruf); juga batas tercepat
+  const LINE_FADE_MS = 220;    // teks lama memudar sebelum kalimat berikutnya (sama dengan CSS)
   const VOICE_WAIT_MS = 1200;  // batas menunggu voice yang belum selesai diunduh
   let idx = -1;
   let typeTimer = null;
@@ -65,7 +64,7 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   let voiceNode = null;     // voice yang sedang berbunyi (Web Audio)
   let voiceEl = null;       // cadangan bila voice tidak bisa disiapkan (mis. dibuka lewat file://)
   let lineToken = 0;        // naik tiap ganti baris / voice dihentikan; proses baris lama diabaikan
-  let autoTimer = null;
+  let fadeTimer = null;     // terisi selama pergantian kalimat
   let bgmAudio = null;
   let audioCtx = null;
   let returnFocusEl = null;
@@ -173,7 +172,6 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 
   function stopVoice() {
     lineToken++;
-    clearTimeout(autoTimer);
     if (voiceNode) { try { voiceNode.stop(); } catch (e) {} voiceNode = null; }
     if (voiceEl) { voiceEl.pause(); voiceEl = null; }
   }
@@ -195,7 +193,7 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     }, ms);
   }
 
-  // Teks dan voice mulai bersamaan; voice habis = lanjut otomatis.
+  // Teks dan voice mulai bersamaan, dan huruf terakhir muncul saat suaranya habis.
   async function playLineVoice(i) {
     const token = lineToken;
     const live = () => token === lineToken;
@@ -210,20 +208,14 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
         const node = audioCtx.createBufferSource();
         node.buffer = v.buffer;
         node.connect(audioCtx.destination);
-        node.onended = () => {
-          if (!live()) return;
-          if (typing) finishTyping();
-          autoTimer = setTimeout(() => { if (live()) nextLine(); }, VOICE_GAP_MS);
-        };
         node.start(0, v.from, v.length);
         voiceNode = node;
-        const ms = v.length * 1000 * VOICE_TEXT_SHARE / Array.from(line.text).length;
-        startTyping(Math.min(TYPE_MS_MAX, Math.max(TYPE_MS, ms)));
+        startTyping(Math.max(TYPE_MS, v.length * 1000 / (Array.from(line.text).length + 1)));
         return;
       } catch (err) {}
     }
 
-    // Cadangan: putar biasa dengan kecepatan dasar, lanjut dengan klik
+    // Cadangan: putar biasa dengan kecepatan dasar
     const el = voiceEl = new Audio(line.audio);
     let failed = false;
     const fail = () => {
@@ -280,8 +272,15 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 
   function advance() {
     if (inTitleReveal) { finish(); return; }
+    if (fadeTimer) return; // sedang berganti kalimat
     if (typing) { finishTyping(); return; } // voice tetap jalan sampai klik berikutnya
     nextLine();
+  }
+
+  function clearFade() {
+    clearTimeout(fadeTimer);
+    fadeTimer = null;
+    textEl.classList.remove('is-leaving');
   }
 
   function nextLine() {
@@ -290,12 +289,20 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
       showTitleCardBeforeEnter();
       return;
     }
-    typeLine(idx);
+    if (idx === 0 || REDUCED_MOTION) { typeLine(idx); return; }
+    stopVoice();
+    textEl.classList.add('is-leaving');
+    fadeTimer = setTimeout(() => {
+      textEl.textContent = '';
+      clearFade();
+      typeLine(idx);
+    }, LINE_FADE_MS);
   }
 
   function finish() {
     clearInterval(typeTimer);
     clearTimeout(titleTimer);
+    clearFade();
     typing = false;
     inTitleReveal = false;
     setSeenFlag();
@@ -337,6 +344,7 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     prepareVoices();
     clearInterval(typeTimer);
     clearTimeout(titleTimer);
+    clearFade();
     stopAllAudio();
     idx = -1;
     typing = false;
