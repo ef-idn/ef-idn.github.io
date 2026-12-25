@@ -50,14 +50,22 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   // Ikon tunggu seperti di MUSICA (segitiga terbalik + garis bawah)
   const WAIT_CURSOR_HTML = `<span class="vn-wait-cursor" aria-hidden="true"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><polygon points="1,2 15,2 8,11" fill="currentColor"/><rect x="1.5" y="13" width="13" height="2" fill="currentColor"/></svg></span>`;
 
-  const TYPE_MS = 28;
+  const TYPE_MS = 28;           // kecepatan ketik tanpa voice
+  const VOICE_GAP_MS = 400;     // jeda setelah voice selesai sebelum baris berikutnya
+  const VOICE_WAIT_MS = 2500;   // voice belum mulai selama ini: teks jalan duluan
+  const VOICE_LEAD_S = 0.3;     // hening di awal tiap berkas voice
+  const VOICE_TAIL_S = 0.35;    // hening di akhir tiap berkas voice
   let idx = -1;
   let typeTimer = null;
   let titleTimer = null;
   let typing = false;
   let inTitleReveal = false;
   let muted = false;
-  let currentAudio = null;
+  let shown = 0;            // jumlah huruf baris ini yang sudah tampil
+  let voiceEl = null;       // satu elemen dipakai ulang: izin putar dari ketukan pertama tetap berlaku (iOS)
+  let lineToken = 0;        // naik tiap ganti baris / voice dihentikan; event voice lama diabaikan
+  let voiceWaitTimer = null;
+  let autoTimer = null;
   let bgmAudio = null;
   let audioCtx = null;
   let returnFocusEl = null;
@@ -82,15 +90,20 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     });
   }
 
+  function unlockAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return true;
+  }
+
   function playChimeNote(stepIndex, isChord) {
     if (muted) return;
     try {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        audioCtx = new AC();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!unlockAudioCtx()) return;
       const now = audioCtx.currentTime;
 
       if (isChord) {
@@ -137,27 +150,73 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     bgmAudio.play().catch(() => {});
   }
 
+  function stopVoice() {
+    lineToken++;
+    clearTimeout(voiceWaitTimer);
+    clearTimeout(autoTimer);
+    if (voiceEl) voiceEl.pause();
+  }
+
   function stopAllAudio() {
-    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    stopVoice();
     if (bgmAudio) { bgmAudio.pause(); }
   }
 
-  // Voice baris ini; kalau file tidak ada / gagal diputar, pakai bunyi chime.
-  function playLineVoice(src, stepIndex) {
-    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-    if (muted) return;
-    if (src) {
-      const a = new Audio(src);
-      currentAudio = a;
-      a.addEventListener('error', () => {
-        if (currentAudio === a) playChimeNote(stepIndex, false);
-      }, { once: true });
-      a.play().catch(() => {
-        if (currentAudio === a) playChimeNote(stepIndex, false);
-      });
-    } else {
-      playChimeNote(stepIndex, false);
+  function showChars(n) {
+    const chars = Array.from(INTRO_LINES[idx].text);
+    if (n > shown) {
+      shown = Math.min(n, chars.length);
+      textEl.textContent = chars.slice(0, shown).join('');
     }
+    if (shown >= chars.length) finishTyping();
+  }
+
+  // Tanpa voice (mute / gagal dimuat): kecepatan tetap, lanjut dengan klik
+  function typeByClock() {
+    clearInterval(typeTimer);
+    typeTimer = setInterval(() => showChars(shown + 1), TYPE_MS);
+  }
+
+  // Dengan voice: jumlah huruf mengikuti posisi putar
+  function typeByVoice(a) {
+    if (!isFinite(a.duration) || a.duration <= 0) { typeByClock(); return; }
+    const total = Array.from(INTRO_LINES[idx].text).length;
+    const span = Math.max(a.duration - VOICE_LEAD_S - VOICE_TAIL_S, 0.1);
+    clearInterval(typeTimer);
+    typeTimer = setInterval(() => {
+      showChars(Math.floor(total * (a.currentTime - VOICE_LEAD_S) / span));
+    }, TYPE_MS);
+  }
+
+  // Voice baris ini. Selesai diputar = lanjut otomatis; gagal = bunyi chime + waktu lama.
+  function playLineVoice(src, stepIndex) {
+    const token = lineToken;
+    const live = () => token === lineToken;
+    const a = voiceEl || (voiceEl = new Audio());
+    const fail = () => {
+      if (!live()) return;
+      stopVoice();
+      playChimeNote(stepIndex, false);
+      if (typing) typeByClock();
+    };
+    a.onplaying = () => {
+      if (!live()) return;
+      clearTimeout(voiceWaitTimer);
+      if (typing) typeByVoice(a);
+    };
+    a.onended = () => {
+      if (!live()) return;
+      if (typing) finishTyping();
+      autoTimer = setTimeout(() => { if (live()) nextLine(); }, VOICE_GAP_MS);
+    };
+    a.onerror = fail;
+    a.src = src;
+    a.play().catch(fail);
+    voiceWaitTimer = setTimeout(() => { if (live() && typing) typeByClock(); }, VOICE_WAIT_MS);
+
+    // Siapkan voice baris berikutnya di cache supaya tidak ada jeda unduh
+    const next = INTRO_LINES[stepIndex + 1];
+    if (next && next.audio) fetch(next.audio).catch(() => {});
   }
 
   function typeLine(i) {
@@ -170,20 +229,16 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
       bgEl.classList.remove('show');
     }
 
-    playLineVoice(line.audio, i);
-
-    if (REDUCED_MOTION) { finishTyping(); return; }
-
-    const chars = Array.from(line.text);
-    let ci = 0;
+    stopVoice();
+    clearInterval(typeTimer);
+    shown = 0;
     textEl.textContent = '';
     typing = true;
-    clearInterval(typeTimer);
-    typeTimer = setInterval(() => {
-      if (ci >= chars.length) { finishTyping(); return; }
-      textEl.textContent += chars[ci];
-      ci++;
-    }, TYPE_MS);
+    if (REDUCED_MOTION) finishTyping();
+
+    if (line.audio && !muted) { playLineVoice(line.audio, i); return; }
+    playChimeNote(i, false);
+    if (typing) typeByClock();
   }
 
   function finishTyping() {
@@ -197,6 +252,7 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
   }
 
   function showTitleCardBeforeEnter() {
+    stopVoice();
     inTitleReveal = true;
     boxEl.classList.remove('show');
     if (stageEl) stageEl.classList.add('fade-out');
@@ -208,7 +264,11 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 
   function advance() {
     if (inTitleReveal) { finish(); return; }
-    if (typing) { finishTyping(); return; }
+    if (typing) { finishTyping(); return; } // voice tetap jalan sampai klik berikutnya
+    nextLine();
+  }
+
+  function nextLine() {
     idx++;
     if (idx >= INTRO_LINES.length) {
       showTitleCardBeforeEnter();
@@ -251,7 +311,8 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     boxEl.classList.add('show');
     if (emblemEl) emblemEl.classList.add('show');
     document.body.style.overflow = 'hidden';
-    skipBtn.focus();
+    introEl.focus(); // bukan tombol Lewati, supaya Enter / Spasi memajukan teks
+    if (!muted) { try { unlockAudioCtx(); } catch (e) {} }
     startBgm();
     advance();
   }
@@ -295,7 +356,10 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
     muteBtn.classList.toggle('is-muted', muted);
     muteBtn.setAttribute('aria-pressed', String(muted));
     muteBtn.textContent = muted ? '✕' : '♪';
-    if (muted) stopAllAudio();
+    if (muted) {
+      stopAllAudio();
+      if (typing) typeByClock();
+    }
   });
 
   // Keyboard: Enter / Spasi / panah kanan = lanjut, Esc = lewati
@@ -347,18 +411,51 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 /* ── MENU HP ──────────────────────────────────────────────────── */
 (function () {
   const burger = document.getElementById('headerBurger');
-  const nav = document.getElementById('headerNav');
-  if (!burger || !nav) return;
+  const nav = document.getElementById('siteNav');
+  const backdrop = document.getElementById('navBackdrop');
+  if (!burger || !nav || !backdrop) return;
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const items = [...nav.querySelectorAll('a, button')];
+  const isOpen = () => nav.classList.contains('open');
+
+  // Bagian aktif = bagian terakhir yang atasnya sudah lewat sepertiga layar
+  function markActive() {
+    const line = window.innerHeight / 3;
+    let current = null;
+    links.forEach(a => {
+      const sec = document.querySelector(a.getAttribute('href'));
+      if (sec && sec.getBoundingClientRect().top <= line) current = a;
+    });
+    links.forEach(a => {
+      if (a === current) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
   function setOpen(open) {
+    if (open) markActive();
     nav.classList.toggle('open', open);
+    document.documentElement.classList.toggle('menu-open', open); // kunci scroll
     burger.setAttribute('aria-expanded', String(open));
     burger.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
   }
-  burger.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
-  nav.querySelectorAll('a, button').forEach(el => el.addEventListener('click', () => setOpen(false)));
+
+  burger.addEventListener('click', () => setOpen(!isOpen()));
+  backdrop.addEventListener('click', () => { setOpen(false); burger.focus(); });
+  items.forEach(el => el.addEventListener('click', () => setOpen(false)));
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); burger.focus(); }
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { setOpen(false); burger.focus(); return; }
+    if (e.key !== 'Tab') return;
+    // Fokus berputar di dalam menu: item pertama ... item terakhir, tombol tutup
+    const ring = [...items, burger];
+    const at = ring.indexOf(document.activeElement);
+    e.preventDefault();
+    const step = e.shiftKey ? -1 : 1;
+    ring[at < 0 ? 0 : (at + step + ring.length) % ring.length].focus();
   });
+  // Layar dilebarkan / HP diputar ke ukuran desktop: menu ditutup
+  window.matchMedia('(max-width: 760px)').addEventListener('change', e => { if (!e.matches) setOpen(false); });
 })();
 
 /* ── GALERI ───────────────────────────────────────────────────── */

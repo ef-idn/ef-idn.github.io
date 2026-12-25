@@ -40,7 +40,7 @@
 </svg>
 
 <!-- INTRO: monolog prolog Yuuko, lalu judul, lalu masuk ke halaman -->
-<div class="vn-intro" id="vnIntro" role="dialog" aria-modal="true" aria-label="Prolog">
+<div class="vn-intro" id="vnIntro" tabindex="-1" role="dialog" aria-modal="true" aria-label="Prolog">
   <div class="vn-intro-bg" id="vnIntroBg"></div>
   <div class="vn-snow-layer" id="vnSnowLayer" aria-hidden="true"></div>
 
@@ -91,7 +91,8 @@
 
 <header class="site-header">
   <a class="header-brand" href="#top">ef — idn</a>
-  <nav aria-label="Navigasi utama">
+  <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
+    <div class="nav-backdrop" id="navBackdrop"></div>
     <ul class="header-nav" id="headerNav">
       <li><a href="#about">Tentang</a></li>
       <li><a href="#gallery">Galeri</a></li>
@@ -102,7 +103,7 @@
       <li><button type="button" class="btn btn-sm" id="replayIntroBtn">↺ Prolog</button></li>
     </ul>
   </nav>
-  <button type="button" class="header-burger" id="headerBurger" aria-label="Buka menu" aria-expanded="false" aria-controls="headerNav">
+  <button type="button" class="header-burger" id="headerBurger" aria-label="Buka menu" aria-expanded="false" aria-controls="siteNav">
     <span></span><span></span><span></span>
   </button>
 </header>

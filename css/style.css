@@ -209,6 +209,7 @@ strong { font-weight: 600; color: var(--text); }
   cursor: pointer;
   transition: opacity 1s ease, visibility 0s linear 0s;
 }
+.vn-intro:focus { outline: none; }
 .vn-intro.hide {
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity 1s ease, visibility 0s linear 1s;
@@ -389,9 +390,14 @@ strong { font-weight: 600; color: var(--text); }
   height: var(--header-h);
   display: flex; align-items: center; justify-content: space-between;
   padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+/* Latar + blur di pseudo-elemen: backdrop-filter di header sendiri akan
+   mengurung panel menu (position: fixed) di dalam tinggi header. */
+.site-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
   background: rgba(11, 16, 24, .88);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--line);
 }
 
 .header-brand {
@@ -409,11 +415,14 @@ strong { font-weight: 600; color: var(--text); }
 }
 .header-nav a:hover { color: var(--text); }
 
+.nav-backdrop { display: none; }
+
 .header-burger {
   display: none;
   flex-direction: column; justify-content: center; align-items: center;
   gap: 5px;
-  width: 44px; height: 44px;
+  width: 48px; height: 48px;
+  margin-right: calc(-1 * var(--s-3));   /* garis ikon sejajar tepi isi */
   background: none; border: 0; cursor: pointer;
   position: relative; z-index: 220;
 }
@@ -842,17 +851,63 @@ strong { font-weight: 600; color: var(--text); }
 
 @media (max-width: 760px) {
   .header-burger { display: flex; }
-  .header-nav {
+  html.menu-open { overflow: hidden; }
+
+  .site-nav {
     position: fixed; inset: 0; z-index: 200;
-    flex-direction: column; justify-content: center; align-items: center;
-    gap: var(--s-5);
-    font-size: var(--fs-lg);
-    background: var(--bg);
-    visibility: hidden; opacity: 0;
-    transition: opacity .25s ease, visibility 0s linear .25s;
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 0s linear .3s;
   }
-  .header-nav.open { visibility: visible; opacity: 1; transition: opacity .25s ease; }
-  .header-nav a { color: var(--text); }
+  .site-nav.open { visibility: visible; transition-delay: 0s; }
+
+  .nav-backdrop {
+    display: block; position: absolute; inset: 0;
+    background: rgba(5, 8, 13, .72);
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .site-nav.open .nav-backdrop { opacity: 1; }
+
+  .header-nav {
+    position: absolute; inset: 0 0 0 auto;
+    width: min(320px, 82%);
+    flex-direction: column; align-items: stretch; gap: 0;
+    padding: 0 var(--s-5) var(--s-6);
+    overflow-y: auto; overscroll-behavior: contain;
+    background: rgba(17, 24, 36, .97);
+    border-left: 1px solid var(--line);
+    transform: translateX(100%);
+    transition: transform .3s var(--ease);
+  }
+  .site-nav.open .header-nav { transform: none; }
+  .header-nav::before {
+    content: "Menu";
+    flex: none;
+    height: var(--header-h); line-height: var(--header-h);
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-xs); font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .header-nav a {
+    display: flex; align-items: center;
+    min-height: 56px;
+    padding: 0 var(--s-4);
+    font-family: var(--font-display); font-style: italic;
+    font-size: var(--fs-xl);
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+    border-left: 2px solid transparent;
+  }
+  .header-nav a:active { background: var(--surface-2); }
+  .header-nav a[aria-current] {
+    color: var(--warm);
+    border-left-color: var(--warm);
+    background: rgba(217, 168, 102, .08);
+  }
+  .header-nav a:focus-visible { outline-offset: -2px; }
+  .header-nav .btn { width: 100%; min-height: 48px; margin-top: var(--s-5); justify-content: center; }
 }
 
 @media (max-width: 640px) {
